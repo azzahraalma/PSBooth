@@ -1,0 +1,1296 @@
+/* ==========================================================================
+   Taman Hiburan Gratis PSTORE
+   Figma Minimalist UI Design System + Full Amusement Park Night Panorama
+   ========================================================================== */
+
+:root {
+  --surface-glass: rgba(14, 17, 29, 0.82);
+  --surface-panel: rgba(16, 20, 34, 0.90);
+  --surface-modal: #111524;
+  --surface-item: rgba(255, 255, 255, 0.06);
+  --surface-item-hover: rgba(255, 255, 255, 0.11);
+  --surface-active: #ffffff;
+  --text-primary: #f8fafc;
+  --text-secondary: rgba(248, 250, 252, 0.65);
+  --text-on-active: #0f1322;
+  --accent-red: #e11d48;
+  --accent-gold: #fbbf24;
+  --accent-green: #10b981;
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --shadow-panel: 0 20px 50px rgba(0, 0, 0, 0.55);
+
+  --flash-color: #ffe0b5;
+  --flash-boost-bg: rgba(255, 224, 181, 0.36);
+  --flash-opacity: 0.85;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #070b18;
+  color: var(--text-primary);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.012em;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+button,
+input {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   1. PANORAMA TAMAN HIBURAN GRATIS PSTORE + GEDUNG PSTORE + OWNER PSTORE
+   ========================================================================== */
+.park-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, #060a17 0%, #0e1938 52%, #1b1738 84%, #120e24 100%);
+}
+
+.park-sky-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 65%, rgba(255, 184, 0, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 82% 58%, rgba(225, 29, 72, 0.18) 0%, transparent 48%),
+    radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.08) 0%, transparent 55%);
+}
+
+.park-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 7% 14%, #fff3c4 85%, transparent),
+    radial-gradient(2px 2px at 15% 28%, #ffe082 85%, transparent),
+    radial-gradient(1.8px 1.8px at 26% 9%, #ffffff 85%, transparent),
+    radial-gradient(2.2px 2.2px at 38% 17%, #ffe58f 85%, transparent),
+    radial-gradient(1.6px 1.6px at 62% 13%, #ffffff 85%, transparent),
+    radial-gradient(2.2px 2.2px at 74% 19%, #ffe082 85%, transparent),
+    radial-gradient(2px 2px at 86% 11%, #fff3c4 85%, transparent),
+    radial-gradient(1.8px 1.8px at 93% 26%, #ffd54f 85%, transparent);
+  opacity: 0.8;
+}
+
+.searchlight {
+  position: absolute;
+  bottom: 0;
+  width: 240px;
+  height: 115vh;
+  background: linear-gradient(0deg, rgba(255, 224, 130, 0.16) 0%, rgba(255, 224, 130, 0) 85%);
+  clip-path: polygon(45% 100%, 55% 100%, 100% 0, 0 0);
+  transform-origin: 50% 100%;
+}
+
+.searchlight.sl-left {
+  left: 14%;
+  animation: beamSweepLeft 9s ease-in-out infinite alternate;
+}
+
+.searchlight.sl-right {
+  right: 16%;
+  animation: beamSweepRight 11s ease-in-out infinite alternate;
+}
+
+@keyframes beamSweepLeft {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(16deg); }
+}
+
+@keyframes beamSweepRight {
+  from { transform: rotate(18deg); }
+  to { transform: rotate(-15deg); }
+}
+
+.park-rides-panorama {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ferris-wheel-giant {
+  animation: spinWheel 42s linear infinite;
+}
+
+@keyframes spinWheel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.pirate-ship-swing {
+  animation: swingShip 4.8s ease-in-out infinite alternate;
+}
+
+@keyframes swingShip {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(22deg); }
+}
+
+.balloon-float-slow {
+  animation: floatY 6.5s ease-in-out infinite alternate;
+}
+
+.balloon-float-alt {
+  animation: floatY 5.5s ease-in-out 1.2s infinite alternate;
+}
+
+@keyframes floatY {
+  from { transform: translateY(-8px); }
+  to { transform: translateY(10px); }
+}
+
+.bulb-twinkle {
+  filter: drop-shadow(0 0 8px #ffb800);
+  animation: bulbPulse 2s ease-in-out infinite alternate;
+}
+.bulb-twinkle.d2 { animation-delay: 0.7s; }
+.bulb-twinkle.d3 { animation-delay: 1.3s; }
+
+@keyframes bulbPulse {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+/* Lantai Plaza Bawah + Gedung PSTORE Besar Mentok Kiri + Owner PSTORE Dekat Sisi Kiri Kamera */
+.park-ground-plaza {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(180deg, #1e192a 0%, #110f1a 100%);
+  border-top: 2px solid rgba(255, 184, 0, 0.45);
+  z-index: 1;
+}
+
+.park-building-img {
+  position: absolute;
+  left: -10.5vw;
+  bottom: 0;
+  width: clamp(520px, 49vw, 790px);
+  height: auto;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 -6px 24px rgba(255, 184, 0, 0.20))
+    drop-shadow(0 12px 26px rgba(0, 0, 0, 0.72));
+}
+
+.park-owner-img {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - min(400px, 28vw) - clamp(185px, 16vw, 248px) + 28px);
+  width: clamp(185px, 16vw, 248px);
+  height: auto;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 8px 24px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 18px rgba(255, 184, 0, 0.16));
+}
+
+.park-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle at 50% 50%, rgba(7, 11, 24, 0.08) 25%, rgba(7, 11, 24, 0.36) 100%);
+}
+
+/* ==========================================================================
+   2. SHELL UTAMA & MINIMALIST TOP HEADER (ALA FIGMA)
+   ========================================================================== */
+.app-shell {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  padding: max(10px, env(safe-area-inset-top, 10px))
+    max(18px, env(safe-area-inset-right, 18px))
+    max(10px, env(safe-area-inset-bottom, 10px))
+    max(18px, env(safe-area-inset-left, 18px));
+  gap: 8px;
+}
+
+.top-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 54px;
+  flex-shrink: 0;
+}
+
+.brand-pill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 16px 8px 12px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.brand-logo {
+  height: 24px;
+  width: auto;
+  display: block;
+}
+
+.brand-title {
+  font-size: clamp(0.95rem, 1.35vw, 1.12rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.brand-title span {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.timer-segmented {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  gap: 4px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.timer-btn {
+  min-width: 52px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.timer-btn.active {
+  background: var(--surface-active);
+  color: var(--text-on-active);
+  font-weight: 700;
+}
+
+.top-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.session-timer-pill {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-timer-pill.urgent {
+  background: rgba(225, 29, 72, 0.24);
+  border-color: var(--accent-red);
+  color: #fda4af;
+  animation: urgentPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes urgentPulse {
+  from { opacity: 0.82; }
+  to { opacity: 1; }
+}
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-item-hover);
+}
+
+/* ==========================================================================
+   3. BOOTH STAGE: MENU MEPET KIRI + KAMERA STABIL DI TENGAH + PANEL KANAN DEKAT KAMERA
+   ========================================================================== */
+.booth-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* MENU KIRI DIGESER MEPET KE SISI KIRI LAYAR AGAR OWNER & GEDUNG TIDAK TERTUTUP */
+.left-dock {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left, 14px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  box-shadow: var(--shadow-panel);
+}
+
+.dock-btn {
+  position: relative;
+  width: 68px;
+  height: 64px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dock-btn:hover {
+  background: var(--surface-item);
+  color: var(--text-primary);
+}
+
+.dock-btn:active {
+  transform: scale(0.95);
+}
+
+.dock-btn.is-on {
+  color: var(--text-primary);
+}
+
+/* Saat dipilih (panel terbuka), semua tombol (Filter, Beautify, Flash) sama-sama putih dengan ikon & teks Navy! */
+.dock-btn.is-active,
+.dock-btn.is-on.is-active {
+  background: var(--surface-active);
+  color: var(--text-on-active);
+  font-weight: 700;
+}
+
+.status-dot {
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.dock-btn.is-on .status-dot {
+  background: var(--accent-green);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+}
+
+.dock-btn.is-active .status-dot {
+  background: var(--accent-red);
+}
+
+/* ==========================================================================
+   4. PANGGUNG KAMERA TENGAH (100% BERSIH + EDGE FLASH DI DALAM FRAME)
+   ========================================================================== */
+.camera-column {
+  width: min(820px, 57vw);
+  margin-left: 34px;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.camera-frame-shell {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cam-frame-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0a0e1a;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  transition: width 0.2s ease, height 0.2s ease;
+}
+
+#camera-video {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#camera-gpu-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* EDGE FLASH DI DALAM FRAME KAMERA */
+.camera-edge-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 22px;
+  border: 22px solid var(--flash-color);
+  opacity: var(--flash-opacity);
+  box-shadow:
+    inset 0 0 54px 22px var(--flash-color),
+    inset 0 0 110px 30px rgba(255, 255, 255, 0.28);
+  transition:
+    border-width 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.camera-edge-flash.boost {
+  opacity: 1 !important;
+  border-width: 56px;
+  background-color: var(--flash-boost-bg);
+  box-shadow:
+    inset 0 0 130px 72px var(--flash-color),
+    inset 0 0 220px 95px #ffffff;
+}
+
+.camera-shutter-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+.camera-shutter-flash.fire {
+  opacity: 0.92;
+  transition: none;
+}
+
+/* Hitung Mundur Angka Bersih Saja */
+.countdown-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.countdown-number {
+  font-size: clamp(5.5rem, 11vw, 8.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+  animation: popCount 0.4s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+
+@keyframes popCount {
+  0% { transform: scale(0.6); opacity: 0.15; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.camera-permission-state {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: rgba(10, 14, 26, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary {
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: none;
+  background: #ffffff;
+  color: #0f1322;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Footer Bawah Kamera */
+.capture-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.pose-dots-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pose-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+  transition: all 0.18s ease;
+}
+
+.pose-dot.filled {
+  background: var(--accent-gold);
+}
+
+.pose-dot.current {
+  width: 22px;
+  background: #ffffff;
+}
+
+.btn-capture-main {
+  height: 52px;
+  padding: 0 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--accent-red);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(225, 29, 72, 0.42);
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+
+.btn-capture-main:active {
+  transform: scale(0.96);
+}
+
+.btn-capture-main.is-shooting {
+  background: rgba(30, 41, 59, 0.92);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   5. PANEL KANAN (MUNCUL TEPAT DI SAMPING KANAN KAMERA TANPA MENGGESER KAMERA)
+   ========================================================================== */
+.right-panel-slot {
+  display: none;
+  position: absolute;
+  left: calc(50% + min(320px, 25vw) + 18px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(308px, calc(50vw - min(320px, 25vw) - 28px));
+  min-width: 268px;
+  z-index: 22;
+}
+
+.right-panel-slot.is-open {
+  display: block;
+}
+
+.side-panel {
+  width: 100%;
+  padding: 18px;
+  background: var(--surface-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  box-shadow: var(--shadow-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  animation: fadeSlideIn 0.16s ease-out;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel-head h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.panel-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-item);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.panel-close:hover {
+  background: var(--surface-item-hover);
+}
+
+.pill-toggle {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-toggle.on {
+  background: var(--accent-green);
+  color: #042f1e;
+}
+
+.pill-toggle.off {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+}
+
+/* Grid 2 Kolom Besar & Jelas (Filter & Edge Flash) */
+.options-grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.option-tile {
+  height: 56px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-item);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.option-tile:hover {
+  background: var(--surface-item-hover);
+}
+
+.option-tile:active {
+  transform: scale(0.97);
+}
+
+.option-tile.active {
+  background: var(--surface-active);
+  border-color: var(--surface-active);
+  color: var(--text-on-active);
+  font-weight: 700;
+}
+
+.swatch-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  flex-shrink: 0;
+}
+
+.option-tile.active .swatch-circle {
+  border-color: rgba(15, 19, 34, 0.25);
+}
+
+.flash-ring-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  box-shadow: 0 0 8px currentColor;
+  flex-shrink: 0;
+}
+
+/* Pilihan Beautify Stack Besar */
+.options-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.level-option-btn {
+  height: 56px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-item);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.level-option-btn:hover {
+  background: var(--surface-item-hover);
+}
+
+.level-option-btn.active {
+  background: var(--surface-active);
+  border-color: var(--surface-active);
+  color: var(--text-on-active);
+  font-weight: 700;
+}
+
+.level-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.level-option-btn.active .level-dot {
+  background: var(--accent-red);
+}
+
+/* Slider Terang Flash */
+.slider-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.clean-slider {
+  width: 100%;
+  height: 6px;
+  accent-color: #ffffff;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   6. OVERLAY PILIH FRAME (BESAR DI ATAS KAMERA, AUTO TUTUP)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 8, 18, 0.80);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeModal 0.16s ease-out;
+}
+
+@keyframes fadeModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.frame-modal {
+  width: min(1060px, 94vw);
+  max-height: 88dvh;
+  background: var(--surface-modal);
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+}
+
+.modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-top h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.frame-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 16px;
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+
+.frame-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-item);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.frame-card:hover {
+  transform: translateY(-2px);
+  background: var(--surface-item-hover);
+}
+
+.frame-card.selected {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.frame-card-preview {
+  width: 100%;
+  height: 270px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 8px;
+}
+
+.frame-card-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.frame-card-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ==========================================================================
+   7. MODAL HASIL PREVIEW (IKON RETAKE DI TIAP SLOT + GIF + BARCODE QR)
+   ========================================================================== */
+.result-modal {
+  width: min(920px, 94vw);
+  max-height: 90dvh;
+  background: var(--surface-modal);
+  border: 1px solid var(--border-strong);
+  border-radius: 26px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 24px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.8);
+}
+
+.result-media-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.result-top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.media-tabs {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.media-tab {
+  min-width: 84px;
+  height: 34px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.media-tab.active {
+  background: #ffffff;
+  color: #0f1322;
+  font-weight: 700;
+}
+
+.media-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-4r-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 74dvh;
+  max-width: 100%;
+}
+
+#final-result-canvas {
+  display: block;
+  max-height: 74dvh;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.6);
+}
+
+/* Layer Overlay Tombol Ikon Retake Presisi di Masing-Masing Kotak Foto */
+.slot-retake-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.slot-retake-icon-btn {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: rgba(15, 19, 34, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.slot-retake-icon-btn:hover {
+  background: var(--accent-red);
+  border-color: #ffffff;
+  transform: scale(1.08);
+}
+
+.slot-retake-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.stage-gif-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 74dvh;
+  max-width: 100%;
+}
+
+#gif-preview-img {
+  max-height: 72dvh;
+  max-width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.6);
+}
+
+/* Kolom Kanan: QR Barcode Diturunkan Proporsional ke Tengah + Tombol Singkat */
+.result-side-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+
+.qr-card {
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.qr-box {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#qr-code-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.qr-loading-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f1322;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+}
+
+.qr-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-action {
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  font-size: 0.94rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.btn-action:active {
+  transform: scale(0.97);
+}
+
+.btn-action.primary {
+  background: #ffffff;
+  color: #0f1322;
+}
+
+.btn-action.secondary {
+  background: var(--surface-item);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.btn-action.secondary:hover {
+  background: var(--surface-item-hover);
+}
+
+.btn-action.finish {
+  margin-top: 4px;
+  background: var(--accent-red);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   8. RESPONSIVE TABLET & MODE CETAK 4R
+   ========================================================================== */
+@media (max-width: 1060px) {
+  .right-panel-slot {
+    width: 288px;
+  }
+  .option-tile {
+    height: 52px;
+    font-size: 0.88rem;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 860px) {
+  .booth-stage {
+    flex-wrap: wrap;
+  }
+  .right-panel-slot.is-open {
+    width: 100%;
+    max-width: 440px;
+  }
+  .result-modal {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+.print-area-4r {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 4in 6in;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    width: 4in;
+    height: 6in;
+    overflow: visible;
+  }
+  .app-shell,
+  .park-backdrop {
+    display: none !important;
+  }
+  .print-area-4r {
+    display: block !important;
+    width: 4in;
+    height: 6in;
+  }
+  .print-area-4r img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}

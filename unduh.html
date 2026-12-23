@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Taman Hiburan Gratis PSTORE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh;
+      background: #090d1a;
+      color: #f8fafc;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 18px 40px;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+    }
+    .brand img { height: 22px; width: auto; }
+    .brand span { font-size: 0.95rem; font-weight: 700; }
+    .brand b { color: #ffffff; }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #12172a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+    }
+    .tab {
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(248, 250, 252, 0.65);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #ffffff;
+      color: #0f1322;
+      font-weight: 700;
+    }
+    .preview-box {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 58dvh;
+      border-radius: 10px;
+      display: block;
+    }
+    .hidden { display: none !important; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      height: 48px;
+      border-radius: 13px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+    }
+    .btn.primary {
+      background: #ffffff;
+      color: #0f1322;
+    }
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">
+    <img src="./assets/brand/pstore-icon.png" alt="PSTORE" />
+    <span>Taman Hiburan Gratis <b>PSTORE</b></span>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button type="button" id="t-photo" class="tab active">Foto</button>
+      <button type="button" id="t-gif" class="tab">GIF</button>
+    </div>
+
+    <div class="preview-box">
+      <img id="img-photo" alt="Foto" />
+      <img id="img-gif" class="hidden" alt="GIF" />
+    </div>
+
+    <div class="actions">
+      <a id="dl-photo" class="btn primary" download="TamanHiburanGratis_PSTORE.jpg">Unduh Foto</a>
+      <a id="dl-gif" class="btn secondary" download="TamanHiburanGratis_PSTORE.gif">Unduh GIF</a>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const localId = params.get('s');
+    const pToken = params.get('p');
+    const gToken = params.get('g');
+
+    let photoUrl = '';
+    let gifUrl = '';
+
+    if (localId) {
+      photoUrl = `./api/local-file?s=${encodeURIComponent(localId)}&t=photo`;
+      gifUrl = `./api/local-file?s=${encodeURIComponent(localId)}&t=gif`;
+    } else {
+      if (pToken) photoUrl = `./api/file?u=${encodeURIComponent(pToken)}&t=photo`;
+      if (gToken) gifUrl = `./api/file?u=${encodeURIComponent(gToken)}&t=gif`;
+    }
+
+    const imgPhoto = document.getElementById('img-photo');
+    const imgGif = document.getElementById('img-gif');
+    const dlPhoto = document.getElementById('dl-photo');
+    const dlGif = document.getElementById('dl-gif');
+    const tPhoto = document.getElementById('t-photo');
+    const tGif = document.getElementById('t-gif');
+
+    if (photoUrl) {
+      imgPhoto.src = photoUrl;
+      dlPhoto.href = photoUrl;
+    }
+    if (gifUrl) {
+      imgGif.src = gifUrl;
+      dlGif.href = gifUrl;
+    } else {
+      tGif.classList.add('hidden');
+      dlGif.classList.add('hidden');
+    }
+
+    tPhoto.addEventListener('click', () => {
+      tPhoto.classList.add('active');
+      tGif.classList.remove('active');
+      imgPhoto.classList.remove('hidden');
+      imgGif.classList.add('hidden');
+    });
+
+    tGif.addEventListener('click', () => {
+      tGif.classList.add('active');
+      tPhoto.classList.remove('active');
+      imgGif.classList.remove('hidden');
+      imgPhoto.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

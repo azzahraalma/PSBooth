@@ -1,0 +1,10 @@
+{
+  "name": "Taman Hiburan Gratis PSTORE",
+  "short_name": "PSTORE",
+  "description": "Taman Hiburan Gratis PSTORE",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070B18",
+  "theme_color": "#070B18"
+}

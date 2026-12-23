@@ -1,0 +1,13 @@
+{
+  "name": "psbooth-pasar-malam-pstore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PSbooth - Pasar Malam PSTORE Professional iPad Landscape Web Photobooth",
+  "type": "module",
+  "scripts": {
+    "dev": "node server-local.mjs",
+    "start": "node server-local.mjs",
+    "sync-frames": "node scripts/sync-frames.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}

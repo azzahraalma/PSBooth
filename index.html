@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Taman Hiburan Gratis PSTORE" />
+  <meta name="theme-color" content="#080C1A" />
+  <title>Taman Hiburan Gratis PSTORE</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       PANORAMA TAMAN HIBURAN GRATIS PSTORE
+       Penuh Wahana (Roller Coaster, Bianglala Besar, Kora Kora, Komidi Putar,
+       Ontang Anting, Balon Udara, Kembang Api, Tenda Karnaval)
+       + Gedung PSTORE Asli + Foto Owner PSTORE Asli
+       ===================================================================== -->
+  <div class="park-backdrop" aria-hidden="true">
+    <!-- Langit malam, sorot lampu panggung & bintang -->
+    <div class="park-sky-glow"></div>
+    <div class="park-stars"></div>
+
+    <!-- Sorot Lampu Taman Hiburan (Searchlights) -->
+    <div class="searchlight sl-left"></div>
+    <div class="searchlight sl-right"></div>
+
+    <!-- Panorama Wahana Taman Hiburan Skala Penuh (SVG Vector Tajam) -->
+    <svg class="park-rides-panorama" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" fill="none">
+      <!-- Kembang Api (Fireworks) di Langit Malam -->
+      <g class="fireworks-group" opacity="0.75">
+        <!-- Kembang api kiri atas -->
+        <g stroke="#FFD54F" stroke-width="2" stroke-linecap="round">
+          <line x1="250" y1="150" x2="250" y2="108"/><line x1="250" y1="192" x2="250" y2="234"/>
+          <line x1="208" y1="171" x2="166" y2="171"/><line x1="292" y1="171" x2="334" y2="171"/>
+          <line x1="220" y1="141" x2="190" y2="111"/><line x1="280" y1="201" x2="310" y2="231"/>
+          <line x1="280" y1="141" x2="310" y2="111"/><line x1="220" y1="201" x2="190" y2="231"/>
+        </g>
+        <circle cx="250" cy="171" r="6" fill="#FFF59D"/>
+
+        <!-- Kembang api kanan atas -->
+        <g stroke="#FF7597" stroke-width="2.2" stroke-linecap="round">
+          <line x1="1290" y1="138" x2="1290" y2="92"/><line x1="1290" y1="184" x2="1290" y2="230"/>
+          <line x1="1244" y1="161" x2="1198" y2="161"/><line x1="1336" y1="161" x2="1382" y2="161"/>
+          <line x1="1258" y1="129" x2="1224" y2="95"/><line x1="1322" y1="193" x2="1356" y2="227"/>
+          <line x1="1322" y1="129" x2="1356" y2="95"/><line x1="1258" y1="193" x2="1224" y2="227"/>
+        </g>
+        <circle cx="1290" cy="161" r="6" fill="#FFC1E3"/>
+
+        <!-- Kembang api tengah atas -->
+        <g stroke="#64FFDA" stroke-width="1.8" stroke-linecap="round" opacity="0.75">
+          <line x1="1040" y1="108" x2="1040" y2="76"/><line x1="1040" y1="140" x2="1040" y2="172"/>
+          <line x1="1008" y1="124" x2="976" y2="124"/><line x1="1072" y1="124" x2="1104" y2="124"/>
+          <line x1="1018" y1="102" x2="995" y2="79"/><line x1="1062" y1="146" x2="1085" y2="169"/>
+          <line x1="1062" y1="102" x2="1085" y2="79"/><line x1="1018" y1="146" x2="995" y2="169"/>
+        </g>
+      </g>
+
+      <!-- Balon Udara Karnaval (Hot Air Balloons) -->
+      <g class="balloon-float-slow">
+        <ellipse cx="385" cy="215" rx="34" ry="42" fill="#D32F2F"/>
+        <path d="M369 178 Q385 215 369 253" stroke="#FFF3D6" stroke-width="7" fill="none"/>
+        <path d="M401 178 Q385 215 401 253" stroke="#FFB800" stroke-width="7" fill="none"/>
+        <line x1="373" y1="255" x2="378" y2="270" stroke="#FFE082" stroke-width="1.8"/>
+        <line x1="397" y1="255" x2="392" y2="270" stroke="#FFE082" stroke-width="1.8"/>
+        <rect x="375" y="270" width="20" height="14" rx="3" fill="#8D6E63" stroke="#FFE082" stroke-width="1.5"/>
+      </g>
+
+      <g class="balloon-float-alt">
+        <ellipse cx="1165" cy="225" rx="28" ry="35" fill="#FFB300"/>
+        <path d="M1152 193 Q1165 225 1152 257" stroke="#C81D25" stroke-width="6" fill="none"/>
+        <path d="M1178 193 Q1165 225 1178 257" stroke="#FFF8E1" stroke-width="6" fill="none"/>
+        <rect x="1157" y="270" width="16" height="11" rx="2" fill="#6D4C41" stroke="#FFE082" stroke-width="1.2"/>
+      </g>
+
+      <!-- =================================================================
+           JALUR ROLLER COASTER RAKSASA & DOUBLE LOOP DI ATAS HORIZON
+           ================================================================= -->
+      <g opacity="0.56">
+        <g stroke="#3949AB" stroke-width="2">
+          <line x1="120" y1="360" x2="120" y2="858"/><line x1="195" y1="315" x2="195" y2="858"/>
+          <line x1="275" y1="345" x2="275" y2="858"/><line x1="360" y1="415" x2="360" y2="858"/>
+          <line x1="480" y1="390" x2="480" y2="858"/><line x1="560" y1="345" x2="560" y2="858"/>
+          <line x1="1020" y1="380" x2="1020" y2="858"/><line x1="1105" y1="335" x2="1105" y2="858"/>
+        </g>
+        <path
+          d="M-30 430 Q 190 235 350 410 T 660 375 T 1015 390 Q 1125 285 1265 420 T 1630 390"
+          stroke="#FFB800"
+          stroke-width="5"
+          fill="none"
+        />
+        <path
+          d="M-30 442 Q 190 247 350 422 T 660 387 T 1015 402 Q 1125 297 1265 432 T 1630 402"
+          stroke="#E53935"
+          stroke-width="3"
+          stroke-dasharray="10 8"
+          fill="none"
+        />
+        <circle cx="445" cy="340" r="74" stroke="#FFB800" stroke-width="5" fill="none"/>
+        <circle cx="445" cy="340" r="66" stroke="#E53935" stroke-width="2.5" stroke-dasharray="8 7" fill="none"/>
+        <circle cx="965" cy="355" r="66" stroke="#FFB800" stroke-width="4.5" fill="none"/>
+        <circle cx="965" cy="355" r="58" stroke="#E53935" stroke-width="2" stroke-dasharray="8 7" fill="none"/>
+
+        <g transform="translate(155, 298) rotate(-10)">
+          <rect x="0" y="0" width="28" height="14" rx="4" fill="#E53935" stroke="#FFE082" stroke-width="1.5"/>
+          <rect x="32" y="0" width="28" height="14" rx="4" fill="#FFB300" stroke="#FFE082" stroke-width="1.5"/>
+          <rect x="64" y="0" width="28" height="14" rx="4" fill="#E53935" stroke="#FFE082" stroke-width="1.5"/>
+        </g>
+      </g>
+
+      <!-- =================================================================
+           WAHANA ONTANG-ANTING (MENARA PAYUNG PUTAR - NAPAK TANAH Y=858)
+           ================================================================= -->
+      <g transform="translate(995, 520)" opacity="0.86">
+        <rect x="66" y="65" width="18" height="273" fill="#8E1118" stroke="#FFB800" stroke-width="3"/>
+        <rect x="38" y="324" width="74" height="14" rx="4" fill="#FFB800"/>
+        <polygon points="75,18 10,68 140,68" fill="#D32F2F" stroke="#FFE082" stroke-width="3"/>
+        <polygon points="75,18 42,68 108,68" fill="#FFB300"/>
+        <line x1="20" y1="68" x2="6" y2="126" stroke="#FFE082" stroke-width="1.8"/>
+        <circle cx="6" cy="130" r="6" fill="#FFD54F"/>
+        <line x1="48" y1="68" x2="38" y2="132" stroke="#FFE082" stroke-width="1.8"/>
+        <circle cx="38" cy="136" r="6" fill="#FF7597"/>
+        <line x1="102" y1="68" x2="112" y2="132" stroke="#FFE082" stroke-width="1.8"/>
+        <circle cx="112" cy="136" r="6" fill="#64FFDA"/>
+        <line x1="130" y1="68" x2="144" y2="126" stroke="#FFE082" stroke-width="1.8"/>
+        <circle cx="144" cy="130" r="6" fill="#FFD54F"/>
+      </g>
+
+      <!-- =================================================================
+           BIANGLALA RAKSASA (GIANT FERRIS WHEEL - KAKI & PONDASI NAPAK TANAH Y=858!)
+           ================================================================= -->
+      <g transform="translate(1140, 238)" opacity="0.94">
+        <g class="ferris-wheel-giant" style="transform-origin: 210px 210px;">
+          <circle cx="210" cy="210" r="176" stroke="#FFB800" stroke-width="7"/>
+          <circle cx="210" cy="210" r="132" stroke="#FFD54F" stroke-width="3" opacity="0.75"/>
+          <circle cx="210" cy="210" r="78" stroke="#FFB800" stroke-width="2" opacity="0.55"/>
+          <g stroke="#FFE082" stroke-width="2.4" opacity="0.85">
+            <line x1="210" y1="34" x2="210" y2="386"/>
+            <line x1="34" y1="210" x2="386" y2="210"/>
+            <line x1="85" y1="85" x2="335" y2="335"/>
+            <line x1="335" y1="85" x2="85" y2="335"/>
+            <line x1="122" y1="58" x2="298" y2="362"/>
+            <line x1="298" y1="58" x2="122" y2="362"/>
+            <line x1="58" y1="122" x2="362" y2="298"/>
+            <line x1="362" y1="122" x2="58" y2="298"/>
+          </g>
+          <rect x="194" y="18" width="32" height="24" rx="7" fill="#D32F2F" stroke="#FFF59D" stroke-width="2"/>
+          <rect x="194" y="376" width="32" height="24" rx="7" fill="#FFB300" stroke="#FFF59D" stroke-width="2"/>
+          <rect x="18" y="198" width="32" height="24" rx="7" fill="#FFB300" stroke="#FFF59D" stroke-width="2"/>
+          <rect x="370" y="198" width="32" height="24" rx="7" fill="#D32F2F" stroke="#FFF59D" stroke-width="2"/>
+          <rect x="70" y="72" width="30" height="22" rx="6" fill="#E91E63" stroke="#FFF59D" stroke-width="2"/>
+          <rect x="320" y="322" width="30" height="22" rx="6" fill="#E91E63" stroke="#FFF59D" stroke-width="2"/>
+          <rect x="320" y="72" width="30" height="22" rx="6" fill="#00BFA5" stroke="#FFF59D" stroke-width="2"/>
+          <rect x="70" y="322" width="30" height="22" rx="6" fill="#00BFA5" stroke="#FFF59D" stroke-width="2"/>
+          <rect x="110" y="42" width="28" height="20" rx="6" fill="#FFB300" stroke="#FFF59D" stroke-width="1.8"/>
+          <rect x="284" y="42" width="28" height="20" rx="6" fill="#D32F2F" stroke="#FFF59D" stroke-width="1.8"/>
+          <rect x="42" y="284" width="28" height="20" rx="6" fill="#D32F2F" stroke="#FFF59D" stroke-width="1.8"/>
+          <rect x="352" y="284" width="28" height="20" rx="6" fill="#FFB300" stroke="#FFF59D" stroke-width="1.8"/>
+        </g>
+        <!-- Kaki Menara Baja Bianglala Turun Penuh Sampai Tanah (238 + 620 = 858!) + Palang Silang & Pondasi -->
+        <line x1="210" y1="210" x2="112" y2="620" stroke="#FFB800" stroke-width="10"/>
+        <line x1="210" y1="210" x2="308" y2="620" stroke="#FFB800" stroke-width="10"/>
+        <line x1="145" y1="482" x2="275" y2="482" stroke="#FFD54F" stroke-width="5"/>
+        <line x1="128" y1="555" x2="292" y2="555" stroke="#FFD54F" stroke-width="5"/>
+        <rect x="88" y="606" width="244" height="18" rx="5" fill="#8E1118" stroke="#FFB800" stroke-width="3"/>
+        <circle cx="210" cy="210" r="20" fill="#B71C1C" stroke="#FFF59D" stroke-width="4"/>
+      </g>
+
+      <!-- =================================================================
+           WAHANA KORA-KORA (DIGESER KE KANAN BAWAH AGAR 100% TERLIHAT JELAS & NAPAK TANAH!)
+           ================================================================= -->
+      <g transform="translate(1388, 608)" opacity="0.96">
+        <line x1="95" y1="18" x2="22" y2="250" stroke="#FFB800" stroke-width="7"/>
+        <line x1="95" y1="18" x2="168" y2="250" stroke="#FFB800" stroke-width="7"/>
+        <rect x="10" y="238" width="170" height="14" rx="4" fill="#8E1118" stroke="#FFB800" stroke-width="2.5"/>
+        <g class="pirate-ship-swing" style="transform-origin: 95px 18px;">
+          <line x1="95" y1="18" x2="95" y2="170" stroke="#FFE082" stroke-width="3.5"/>
+          <line x1="95" y1="18" x2="50" y2="162" stroke="#FFE082" stroke-width="2.2"/>
+          <line x1="95" y1="18" x2="140" y2="162" stroke="#FFE082" stroke-width="2.2"/>
+          <path d="M22 148 Q 95 212 168 148 L 150 188 Q 95 226 40 188 Z" fill="#C81D25" stroke="#FFB800" stroke-width="3.5"/>
+          <circle cx="65" cy="176" r="4" fill="#FFF59D"/>
+          <circle cx="95" cy="184" r="4" fill="#FFF59D"/>
+          <circle cx="125" cy="176" r="4" fill="#FFF59D"/>
+        </g>
+        <circle cx="95" cy="18" r="10" fill="#E53935" stroke="#FFE082" stroke-width="3"/>
+      </g>
+
+      <!-- Komidi Putar Napak Tanah di Tengah-Kanan (668 + 190 = 858!) -->
+      <g transform="translate(1035, 668)" opacity="0.94">
+        <polygon points="105,0 10,66 48,66" fill="#D32F2F"/>
+        <polygon points="105,0 48,66 86,66" fill="#FFF3E0"/>
+        <polygon points="105,0 86,66 124,66" fill="#D32F2F"/>
+        <polygon points="105,0 124,66 162,66" fill="#FFF3E0"/>
+        <polygon points="105,0 162,66 200,66" fill="#D32F2F"/>
+        <rect x="16" y="66" width="178" height="16" rx="8" fill="#FFB800"/>
+        <line x1="42" y1="82" x2="42" y2="166" stroke="#FFE082" stroke-width="3.5"/>
+        <line x1="105" y1="82" x2="105" y2="166" stroke="#FFE082" stroke-width="3.5"/>
+        <line x1="168" y1="82" x2="168" y2="166" stroke="#FFE082" stroke-width="3.5"/>
+        <ellipse cx="42" cy="126" rx="18" ry="10" fill="#FFF8E1" stroke="#FFB300" stroke-width="2"/>
+        <ellipse cx="105" cy="118" rx="18" ry="10" fill="#FFCDD2" stroke="#D32F2F" stroke-width="2"/>
+        <ellipse cx="168" cy="126" rx="18" ry="10" fill="#FFF8E1" stroke="#FFB300" stroke-width="2"/>
+        <rect x="10" y="166" width="190" height="24" rx="6" fill="#8E1118" stroke="#FFB800" stroke-width="3"/>
+      </g>
+
+      <!-- Tenda Karnaval & Booth Permainan Napak Tanah -->
+      <g transform="translate(865, 680)" opacity="0.88">
+        <polygon points="85,0 5,56 37,56" fill="#D32F2F"/>
+        <polygon points="85,0 37,56 69,56" fill="#FFF3E0"/>
+        <polygon points="85,0 69,56 101,56" fill="#D32F2F"/>
+        <polygon points="85,0 101,56 133,56" fill="#FFF3E0"/>
+        <polygon points="85,0 133,56 165,56" fill="#D32F2F"/>
+        <rect x="14" y="56" width="142" height="120" rx="6" fill="#6D0910" stroke="#FFB800" stroke-width="3.5"/>
+        <rect x="26" y="72" width="118" height="48" rx="4" fill="#141D3B"/>
+        <circle cx="52" cy="96" r="10" fill="#FFD54F"/>
+        <circle cx="85" cy="96" r="10" fill="#FF5252"/>
+        <circle cx="118" cy="96" r="10" fill="#69F0AE"/>
+      </g>
+
+      <!-- Untaian Lampu Bohlam & Bendera Karnaval Atas Kiri & Kanan -->
+      <g>
+        <path d="M-10 68 Q 210 150 460 55" stroke="#FFB800" stroke-width="2.5"/>
+        <polygon points="24,80 74,95 40,140" fill="#FFF3D6"/>
+        <polygon points="82,97 132,106 102,150" fill="#D32F2F"/>
+        <polygon points="140,107 192,109 165,152" fill="#FFB800"/>
+        <polygon points="200,109 252,103 230,146" fill="#FFF3D6"/>
+        <polygon points="260,102 312,90 294,132" fill="#D32F2F"/>
+        <circle class="bulb-twinkle" cx="55" cy="92" r="7" fill="#FFF9C4"/>
+        <circle class="bulb-twinkle d2" cx="128" cy="108" r="7" fill="#FFF9C4"/>
+        <circle class="bulb-twinkle d3" cx="205" cy="112" r="7" fill="#FFF9C4"/>
+        <circle class="bulb-twinkle" cx="282" cy="102" r="7" fill="#FFF9C4"/>
+        <circle class="bulb-twinkle d2" cx="362" cy="83" r="7" fill="#FFF9C4"/>
+
+        <path d="M1140 55 Q 1390 150 1610 68" stroke="#FFB800" stroke-width="2.5"/>
+        <polygon points="1576,80 1526,95 1560,140" fill="#FFF3D6"/>
+        <polygon points="1518,97 1468,106 1498,150" fill="#D32F2F"/>
+        <polygon points="1460,107 1408,109 1435,152" fill="#FFB800"/>
+        <polygon points="1400,109 1348,103 1370,146" fill="#FFF3D6"/>
+        <polygon points="1340,102 1288,90 1306,132" fill="#D32F2F"/>
+        <circle class="bulb-twinkle d2" cx="1545" cy="92" r="7" fill="#FFF9C4"/>
+        <circle class="bulb-twinkle d3" cx="1472" cy="108" r="7" fill="#FFF9C4"/>
+        <circle class="bulb-twinkle" cx="1395" cy="112" r="7" fill="#FFF9C4"/>
+        <circle class="bulb-twinkle d2" cx="1318" cy="102" r="7" fill="#FFF9C4"/>
+        <circle class="bulb-twinkle d3" cx="1238" cy="83" r="7" fill="#FFF9C4"/>
+      </g>
+
+      <!-- Pagar Karnaval & Tanah Plaza Sepanjang Horizon (Y=854..900) -->
+      <g transform="translate(0, 854)">
+        <rect x="0" y="0" width="1600" height="7" fill="#FFB800" opacity="0.82"/>
+        <rect x="0" y="7" width="1600" height="40" fill="#231829" opacity="0.95"/>
+      </g>
+    </svg>
+
+    <!-- GEDUNG PSTORE BESAR MENTOK KIRI + FOTO OWNER PSTORE DI DEKAT FRAME KAMERA -->
+    <div class="park-ground-plaza"></div>
+    <img src="./assets/brand/pstore-building.png" alt="" class="park-building-img" />
+    <img id="park-owner-img" src="./assets/brand/pstore-owner.png" alt="" class="park-owner-img" />
+
+    <!-- Vignette halus agar UI Figma tetap kontras & terbaca tajam -->
+    <div class="park-vignette"></div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN UI SHELL (Minimalis Ala Figma, Singkat, Tanpa Penjelasan Berlebih)
+       ===================================================================== -->
+  <div id="app-shell" class="app-shell">
+    <!-- TOP HEADER: Logo PSTORE + Taman Hiburan Gratis PSTORE | Timer | Fullscreen -->
+    <header class="top-bar">
+      <div class="brand-pill">
+        <img src="./assets/brand/pstore-icon.png" alt="PSTORE" class="brand-logo" />
+        <h1 class="brand-title">Taman Hiburan Gratis <span>PSTORE</span></h1>
+      </div>
+
+      <div class="timer-segmented" role="group" aria-label="Timer">
+        <button type="button" class="timer-btn active" data-timer="3">3s</button>
+        <button type="button" class="timer-btn" data-timer="5">5s</button>
+        <button type="button" class="timer-btn" data-timer="10">10s</button>
+      </div>
+
+      <div class="top-actions">
+        <div id="session-timer-pill" class="session-timer-pill hidden" aria-live="polite">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/>
+          </svg>
+          <span id="session-timer-text">03:00</span>
+        </div>
+
+        <button type="button" id="btn-fullscreen" class="icon-btn" aria-label="Layar Penuh">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         CENTERED BOOTH STAGE: [ Dock Kiri ]  [ Kamera Bersih ]  [ Panel Kanan ]
+         =================================================================== -->
+    <main id="booth-stage" class="booth-stage">
+      <!-- MENU KIRI: Frame, Filter, Beautify, Flash, Mirror -->
+      <aside class="left-dock" aria-label="Kontrol">
+        <button type="button" id="dock-btn-frame" class="dock-btn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="12" y1="3" x2="12" y2="21"/>
+          </svg>
+          <span>Frame</span>
+        </button>
+
+        <button type="button" id="dock-btn-filter" class="dock-btn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8.5" r="5"/>
+            <circle cx="8.5" cy="14.5" r="5"/>
+            <circle cx="15.5" cy="14.5" r="5"/>
+          </svg>
+          <span>Filter</span>
+        </button>
+
+        <button type="button" id="dock-btn-beautify" class="dock-btn is-on">
+          <span class="status-dot"></span>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+            <path d="M18.5 15.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2z"/>
+          </svg>
+          <span>Beautify</span>
+        </button>
+
+        <button type="button" id="dock-btn-flash" class="dock-btn">
+          <span id="dock-flash-dot" class="status-dot"></span>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.5"/>
+            <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/>
+          </svg>
+          <span>Flash</span>
+        </button>
+
+        <button type="button" id="dock-btn-mirror" class="dock-btn is-on">
+          <span class="status-dot"></span>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4"/>
+          </svg>
+          <span>Mirror</span>
+        </button>
+      </aside>
+
+      <!-- PANGGUNG KAMERA TENGAH (100% BERSIH TANPA TULISAN APA PUN DI DALAMNYA) -->
+      <section class="camera-column">
+        <div id="camera-frame-shell" class="camera-frame-shell">
+          <div class="cam-frame-box">
+            <video id="camera-video" playsinline muted autoplay></video>
+            <canvas id="camera-gpu-canvas"></canvas>
+
+            <!-- EDGE FLASH DI DALAM FRAME KAMERA -->
+            <div id="camera-edge-flash" class="camera-edge-flash hidden" aria-hidden="true"></div>
+            <div id="camera-shutter-flash" class="camera-shutter-flash" aria-hidden="true"></div>
+
+            <!-- Hanya Angka Hitung Mundur Bersih Saat Memotret -->
+            <div id="countdown-overlay" class="countdown-overlay hidden">
+              <div id="countdown-number" class="countdown-number">3</div>
+            </div>
+
+            <!-- State Izin Kamera Minimalis (Tanpa Kamera Simulasi) -->
+            <div id="camera-permission-state" class="camera-permission-state hidden">
+              <button type="button" id="btn-retry-camera" class="btn-primary">Aktifkan Kamera</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Bawah Kamera: Indikator Titik Minimal + Tombol Mulai -->
+        <div class="capture-footer">
+          <div id="pose-dots-bar" class="pose-dots-bar"></div>
+          <button type="button" id="btn-start-capture" class="btn-capture-main">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span id="start-capture-label">Mulai Foto</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           PANEL KANAN (BESAR, JELAS, DEKAT KAMERA, TIDAK TERPOTONG)
+           ================================================================= -->
+      <aside id="right-panel-slot" class="right-panel-slot" aria-label="Pengaturan Efek">
+        <!-- 1. PANEL FILTER (Tanpa Beautify di dalamnya) -->
+        <div id="right-panel-filters" class="side-panel hidden">
+          <div class="panel-head">
+            <h2>Filter</h2>
+            <button type="button" class="panel-close" data-close-drawer aria-label="Tutup">✕</button>
+          </div>
+          <div id="filter-options-grid" class="options-grid-two"></div>
+        </div>
+
+        <!-- 2. PANEL BEAUTIFY (Muncul saat Beautify ON) -->
+        <div id="right-panel-beautify" class="side-panel hidden">
+          <div class="panel-head">
+            <h2>Beautify</h2>
+            <div class="panel-head-right">
+              <button type="button" id="btn-beautify-switch" class="pill-toggle on">ON</button>
+              <button type="button" class="panel-close" data-close-drawer aria-label="Tutup">✕</button>
+            </div>
+          </div>
+          <div class="options-stack">
+            <button type="button" class="level-option-btn" data-b-strength="0.48">
+              <span class="level-dot"></span>
+              <span>Natural</span>
+            </button>
+            <button type="button" class="level-option-btn active" data-b-strength="0.78">
+              <span class="level-dot"></span>
+              <span>Halus</span>
+            </button>
+            <button type="button" class="level-option-btn" data-b-strength="0.96">
+              <span class="level-dot"></span>
+              <span>Mulus</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. PANEL EDGE FLASH (Nama "Edge Flash", Besar & Jelas) -->
+        <div id="right-panel-flash" class="side-panel hidden">
+          <div class="panel-head">
+            <h2>Edge Flash</h2>
+            <div class="panel-head-right">
+              <button type="button" id="btn-flash-switch" class="pill-toggle off">OFF</button>
+              <button type="button" class="panel-close" data-close-drawer aria-label="Tutup">✕</button>
+            </div>
+          </div>
+
+          <div id="flash-colors-grid" class="options-grid-two"></div>
+
+          <div class="slider-box">
+            <div class="slider-row">
+              <span>Terang</span>
+              <span id="flash-intensity-val">85%</span>
+            </div>
+            <input
+              type="range"
+              id="flash-intensity-slider"
+              min="35"
+              max="100"
+              value="85"
+              class="clean-slider"
+            />
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ===================================================================
+         OVERLAY PILIH FRAME (BESAR DI ATAS KAMERA, TANPA TOMBOL UPLOAD)
+         =================================================================== -->
+    <div id="frame-picker-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="frame-modal">
+        <div class="modal-top">
+          <h2>Pilih Frame</h2>
+          <button type="button" id="btn-close-frame-overlay" class="panel-close" aria-label="Tutup">✕</button>
+        </div>
+        <div id="frame-overlay-grid" class="frame-grid"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL PREVIEW HASIL (ICON RETAKE LANGSUNG DI TIAP KOTAK FOTO,
+         PREVIEW GIF, BARCODE/QR DOWNLOAD, TOMBOL UNDUH & SELESAI)
+         =================================================================== -->
+    <div id="result-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="result-modal">
+        <!-- Kolom Kiri: Preview 4R (dengan ikon Retake langsung di tiap slot) & Preview GIF -->
+        <div class="result-media-col">
+          <div class="result-top-bar">
+            <div class="media-tabs">
+              <button type="button" id="tab-view-4r" class="media-tab active">Foto</button>
+              <button type="button" id="tab-view-gif" class="media-tab">GIF</button>
+            </div>
+            <div id="result-session-pill" class="session-timer-pill hidden">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/>
+              </svg>
+              <span id="result-timer-text">03:00</span>
+            </div>
+          </div>
+
+          <div class="media-stage">
+            <!-- Stage 4R + Tombol Ikon Retake di atas masing-masing slot foto -->
+            <div id="stage-4r-wrap" class="stage-4r-wrap">
+              <canvas id="final-result-canvas"></canvas>
+              <div id="slot-retake-layer" class="slot-retake-layer"></div>
+            </div>
+
+            <!-- Stage Animasi GIF -->
+            <div id="stage-gif-wrap" class="stage-gif-wrap hidden">
+              <img id="gif-preview-img" alt="GIF" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Barcode/QR Unduh + Tombol Aksi Singkat -->
+        <div class="result-side-col">
+          <div class="qr-card">
+            <div class="qr-box">
+              <canvas id="qr-code-canvas" width="180" height="180"></canvas>
+              <div id="qr-loading-mask" class="qr-loading-mask">Memuat QR</div>
+            </div>
+            <span id="qr-caption-label" class="qr-label">Scan Unduh</span>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" id="btn-download-4r" class="btn-action primary">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Unduh Foto</span>
+            </button>
+
+            <button type="button" id="btn-download-gif" class="btn-action secondary">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3V9z"/>
+              </svg>
+              <span>Unduh GIF</span>
+            </button>
+
+            <button type="button" id="btn-print-4r" class="btn-action secondary">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span>Cetak</span>
+            </button>
+
+            <button type="button" id="btn-new-session" class="btn-action finish">
+              <span>Selesai</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Area Cetak 4R Borderless -->
+  <div id="print-area-4r" class="print-area-4r" aria-hidden="true">
+    <img id="print-image-4r" alt="" />
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
