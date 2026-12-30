@@ -2756,7 +2756,7 @@ async function openResultPreview() {
       photos: state.photos,
       slotMotionClips: state.slotMotionClips,
       composeStripToCanvas,
-      height: 740,
+      height: state.photos.length > 3 ? 520 : 740,
       videoStepDelayMs: 80,
       finalHoldMs: 1150
     });
@@ -2807,7 +2807,10 @@ function blobToBase64(blob) {
 
 async function generateDownloadQRCode(seq, gifBlob) {
   const photoBase64 = await canvasToJpegBase64(dom.finalResultCanvas, 1800);
-  const gifBase64 = gifBlob ? await blobToBase64(gifBlob) : '';
+  let gifBase64 = gifBlob ? await blobToBase64(gifBlob) : '';
+  const ukuran = photoBase64.length + gifBase64.length;
+  console.log('Ukuran upload (MB):', (ukuran / 1e6).toFixed(2));
+  if (ukuran > 4_000_000) gifBase64 = '';
 
   const isLocalDev =
     location.hostname === 'localhost' ||
