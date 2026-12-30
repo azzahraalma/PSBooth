@@ -942,35 +942,71 @@ async function openResultPreview() {
   dom.qrLoadingMask.classList.remove('hidden');
   dom.btnDownloadGif.disabled = true;
 
-  try {
-    if (state.currentGifObjectUrl) {
-      URL.revokeObjectURL(state.currentGifObjectUrl);
-      state.currentGifObjectUrl = null;
-    }
+  if (state.currentGifObjectUrl) {
+    URL.revokeObjectURL(state.currentGifObjectUrl);
+    state.currentGifObjectUrl = null;
+  }
 
-    const gifBlob = await createFramedLiveGifBlob({
+  // Coba terus sampai GIF jadi. Berhenti hanya kalau sesi ganti
+  const gifBlob = await ulangiSampaiBerhasil(seq, 'Membuat GIF', buatGif);
+  if (!gifBlob) return;
+
+  state.currentGifBlob = gifBlob;
+  state.currentGifObjectUrl = URL.createObjectURL(gifBlob);
+  dom.gifPreviewImg.src = state.currentGifObjectUrl;
+  dom.btnDownloadGif.disabled = false;
+
+  await generateDownloadQRCode(seq, gifBlob);
+}
+
+// GIF dikecilkan otomatis kalau kebesaran untuk di-upload (batas Vercel 4,5 MB)
+async function buatGif() {
+  let blob;
+  for (const height of [state.photos.length > 3 ? 520 : 740, 520, 420, 340]) {
+    blob = await createFramedLiveGifBlob({
       frame: state.activeFrame,
       photos: state.photos,
       slotMotionClips: state.slotMotionClips,
       composeStripToCanvas,
-      height: state.photos.length > 3 ? 520 : 740,
+      height,
       videoStepDelayMs: 80,
       finalHoldMs: 1150
     });
+    if (blob.size <= 3_000_000) break;
+  }
+  return blob;
+}
 
-    if (seq !== state.qrSessionSeq) return;
-
-    state.currentGifBlob = gifBlob;
-    state.currentGifObjectUrl = URL.createObjectURL(gifBlob);
-    dom.gifPreviewImg.src = state.currentGifObjectUrl;
-    dom.btnDownloadGif.disabled = false;
-
-    await generateDownloadQRCode(seq, gifBlob);
-  } catch (err) {
-    console.warn('Pembuatan GIF/QR gagal:', err);
-    if (seq === state.qrSessionSeq) {
-      dom.qrLoadingMask.textContent = 'Offline';
+async function ulangiSampaiBerhasil(seq, label, tugas) {
+  for (let ke = 1; seq === state.qrSessionSeq; ke++) {
+    try {
+      const hasil = await tugas();
+      return seq === state.qrSessionSeq ? hasil : null;
+    } catch (err) {
+      console.warn(`${label} gagal (percobaan ${ke}):`, err);
+      if (seq === state.qrSessionSeq) {
+        dom.qrLoadingMask.textContent = `${label}, coba lagi (${ke})`;
+      }
+      await new Promise((r) => setTimeout(r, Math.min(ke * 2000, 10000)));
     }
+  }
+  return null;
+}
+
+async function kirimJson(url, body) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    if (!res.ok) throw new Error(`Upload gagal (${res.status})`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -1004,10 +1040,7 @@ function blobToBase64(blob) {
 
 async function generateDownloadQRCode(seq, gifBlob) {
   const photoBase64 = await canvasToJpegBase64(dom.finalResultCanvas, 1800);
-  let gifBase64 = gifBlob ? await blobToBase64(gifBlob) : '';
-  const ukuran = photoBase64.length + gifBase64.length;
-  console.log('Ukuran upload (MB):', (ukuran / 1e6).toFixed(2));
-  if (ukuran > 4_000_000) gifBase64 = '';
+  const gifBase64 = await blobToBase64(gifBlob);
 
   const isLocalDev =
     location.hostname === 'localhost' ||
@@ -1017,25 +1050,24 @@ async function generateDownloadQRCode(seq, gifBlob) {
   let qrUrl = '';
 
   if (isLocalDev) {
-    const res = await fetch('./api/local-share', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ photoBase64, gifBase64 })
-    });
-    if (!res.ok) throw new Error('Local QR share gagal');
-    const data = await res.json();
+    const data = await ulangiSampaiBerhasil(seq, 'Menyiapkan QR', () =>
+      kirimJson('./api/local-share', { photoBase64, gifBase64 })
+    );
+    if (!data) return;
     qrUrl = `${data.lanOrigin}/unduh.html?s=${encodeURIComponent(data.localId)}`;
   } else {
-    const res = await fetch('./api/share', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ photoBase64, gifBase64 })
-    });
-    if (!res.ok) throw new Error('Cloud QR share gagal');
-    const data = await res.json();
+    // Foto dan GIF dikirim terpisah supaya tidak kena batas ukuran
+    const foto = await ulangiSampaiBerhasil(seq, 'Upload foto', () =>
+      kirimJson('./api/share', { photoBase64 })
+    );
+    if (!foto) return;
+    const gif = await ulangiSampaiBerhasil(seq, 'Upload GIF', () =>
+      kirimJson('./api/share', { gifBase64 })
+    );
+    if (!gif) return;
     const base = new URL('./unduh.html', location.href);
-    base.searchParams.set('p', data.p);
-    if (data.g) base.searchParams.set('g', data.g);
+    base.searchParams.set('p', foto.p);
+    base.searchParams.set('g', gif.g);
     qrUrl = base.toString();
   }
 

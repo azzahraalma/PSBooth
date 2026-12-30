@@ -4,7 +4,7 @@
  * dari HP mereka (iOS / Android) dan langsung mengunduh hasilnya tanpa login.
  */
 
-async function uploadBufferEphemeral(buffer, filename, mimeType) {
+async function uploadOnce(buffer, filename, mimeType) {
   // Provider 1: Litterbox Catbox (penyimpanan sementara 24 jam, cepat & stabil)
   try {
     const form = new FormData();
@@ -14,7 +14,8 @@ async function uploadBufferEphemeral(buffer, filename, mimeType) {
 
     const res = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
       method: 'POST',
-      body: form
+      body: form,
+      signal: AbortSignal.timeout(12000)
     });
     if (res.ok) {
       const text = (await res.text()).trim();
@@ -31,7 +32,8 @@ async function uploadBufferEphemeral(buffer, filename, mimeType) {
   form2.append('file', new Blob([buffer], { type: mimeType }), filename);
   const res2 = await fetch('https://tmpfiles.org/api/v1/upload', {
     method: 'POST',
-    body: form2
+    body: form2,
+    signal: AbortSignal.timeout(12000)
   });
   if (!res2.ok) {
     throw new Error('Upload relay gagal');
@@ -44,6 +46,17 @@ async function uploadBufferEphemeral(buffer, filename, mimeType) {
   return 'tf:' + m[1];
 }
 
+// Server penampung gratis kadang gagal sesaat, jadi dicoba maksimal 2 kali
+async function uploadBufferEphemeral(buffer, filename, mimeType) {
+  try {
+    return await uploadOnce(buffer, filename, mimeType);
+  } catch {
+    return await uploadOnce(buffer, filename, mimeType);
+  }
+}
+
+export const config = { maxDuration: 60 };
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -52,25 +65,20 @@ export default async function handler(req, res) {
 
   try {
     const { photoBase64, gifBase64 } = req.body || {};
-    if (!photoBase64) {
-      res.status(400).json({ error: 'Missing photo data' });
+    if (!photoBase64 && !gifBase64) {
+      res.status(400).json({ error: 'Missing data' });
       return;
     }
 
-    const photoBuf = Buffer.from(photoBase64, 'base64');
-    const tasks = [uploadBufferEphemeral(photoBuf, 'pstore_photo.jpg', 'image/jpeg')];
+    const kirim = (base64, nama, tipe) =>
+      base64 ? uploadBufferEphemeral(Buffer.from(base64, 'base64'), nama, tipe) : '';
 
-    if (gifBase64) {
-      const gifBuf = Buffer.from(gifBase64, 'base64');
-      tasks.push(uploadBufferEphemeral(gifBuf, 'pstore_anim.gif', 'image/gif'));
-    }
+    const [p, g] = await Promise.all([
+      kirim(photoBase64, 'pstore_photo.jpg', 'image/jpeg'),
+      kirim(gifBase64, 'pstore_anim.gif', 'image/gif')
+    ]);
 
-    const [pToken, gToken] = await Promise.all(tasks);
-
-    res.status(200).json({
-      p: pToken,
-      g: gToken || ''
-    });
+    res.status(200).json({ p, g });
   } catch (err) {
     res.status(502).json({ error: err?.message || 'Gagal menyiapkan link QR' });
   }
