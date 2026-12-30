@@ -694,6 +694,8 @@ async function handleStartCapture() {
     }
 
     // Pemotretan otomatis seluruh slot kosong
+    // Buffer gerakan pre-countdown dimulai SEJAK jeda antar-foto agar momen ganti gaya terekam penuh seperti Live Photo iPhone!
+    let preWarmFrames = [];
     while (!state.abortCapture) {
       const nextEmpty = state.photos.findIndex((p) => !p);
       if (nextEmpty === -1) break;
@@ -702,7 +704,8 @@ async function handleStartCapture() {
       renderPoseDots();
       updateCaptureButtonState();
 
-      const snapped = await runCountdownAndSnap(nextEmpty);
+      const snapped = await runCountdownAndSnap(nextEmpty, preWarmFrames);
+      preWarmFrames = [];
       if (!snapped || state.abortCapture) break;
 
       const remaining = state.photos.findIndex((p) => !p);
@@ -719,8 +722,18 @@ async function handleStartCapture() {
       state.currentSlotIndex = remaining;
       renderPoseDots();
 
-      const cont = await interruptibleSleep(900);
-      if (!cont) break;
+      // Rekam gerakan natural ganti gaya selama jeda 1.05 detik sebelum angka countdown berikutnya muncul!
+      const warmTimer = setInterval(() => {
+        if (!state.abortCapture && gpuPipeline) {
+          preWarmFrames.push(gpuPipeline.captureMiniFrameCanvas(340));
+        }
+      }, 95);
+      const cont = await interruptibleSleep(1050);
+      clearInterval(warmTimer);
+      if (!cont) {
+        freeClipArray(preWarmFrames);
+        break;
+      }
     }
   } finally {
     state.isCapturing = false;
@@ -732,33 +745,28 @@ async function handleStartCapture() {
   }
 }
 
-async function runCountdownAndSnap(slotIdx) {
+async function runCountdownAndSnap(slotIdx, initialPreFrames = []) {
   dom.countdownOverlay.classList.remove('hidden');
 
-  // Rekam 7 mini-frame gerakan live menjelang jepret (sliding window ~2 detik terakhir)
-  const MAX_PRE_FRAMES = 7;
-  const rollingClip = [];
+  // Rekam seluruh gerakan live dari awal ganti gaya + sepanjang countdown (~11 FPS),
+  // lalu pilih 16 frame merata dari awal sampai akhir sebelum jepret (tidak membuang gerakan awal!)
+  const rawClip = [...initialPreFrames];
   const pushMiniSample = () => {
     if (state.abortCapture || !gpuPipeline) return;
-    const sample = gpuPipeline.captureMiniFrameCanvas(380);
-    rollingClip.push(sample);
-    while (rollingClip.length > MAX_PRE_FRAMES) {
-      const dropped = rollingClip.shift();
-      if (dropped) {
-        dropped.width = 0;
-        dropped.height = 0;
-      }
+    // Batas aman 90 frame (~8.5 detik) agar RAM tetap ringan di timer 10s
+    if (rawClip.length < 90) {
+      rawClip.push(gpuPipeline.captureMiniFrameCanvas(340));
     }
   };
 
   pushMiniSample();
-  const clipTimer = setInterval(pushMiniSample, 280);
+  const clipTimer = setInterval(pushMiniSample, 95);
 
   try {
     for (let sec = state.timerSeconds; sec >= 1; sec--) {
       if (state.abortCapture) {
         clearInterval(clipTimer);
-        freeClipArray(rollingClip);
+        freeClipArray(rawClip);
         dom.countdownOverlay.classList.add('hidden');
         return false;
       }
@@ -773,19 +781,19 @@ async function runCountdownAndSnap(slotIdx) {
       if (sec === 1 && state.flashOn) {
         const ok1 = await interruptibleSleep(560);
         if (!ok1) {
-          freeClipArray(rollingClip);
+          freeClipArray(rawClip);
           return false;
         }
         dom.edgeFlash.classList.add('boost');
         const ok2 = await interruptibleSleep(440);
         if (!ok2) {
-          freeClipArray(rollingClip);
+          freeClipArray(rawClip);
           return false;
         }
       } else {
         const ok = await interruptibleSleep(1000);
         if (!ok) {
-          freeClipArray(rollingClip);
+          freeClipArray(rawClip);
           return false;
         }
       }
@@ -804,14 +812,31 @@ async function runCountdownAndSnap(slotIdx) {
   const finalSnap = gpuPipeline.capturePhotoCanvas();
   state.photos[slotIdx] = finalSnap;
 
-  // Simpan klip Live Motion slot ini: [7 frame sebelum jepret ..., foto jepretan final]
+  // Resample merata menjadi 16 frame video mulus dari awal gerak sampai sesaat sebelum jepret,
+  // dan bebaskan frame sisanya dari memori
+  const TARGET_VIDEO_FRAMES = 16;
+  let selectedPreFrames = [];
+  if (rawClip.length <= TARGET_VIDEO_FRAMES) {
+    selectedPreFrames = rawClip;
+  } else {
+    const pickedIndices = new Set();
+    for (let i = 0; i < TARGET_VIDEO_FRAMES; i++) {
+      pickedIndices.add(Math.floor((i * rawClip.length) / TARGET_VIDEO_FRAMES));
+    }
+    rawClip.forEach((canvasItem, idx) => {
+      if (pickedIndices.has(idx)) {
+        selectedPreFrames.push(canvasItem);
+      } else if (canvasItem) {
+        canvasItem.width = 0;
+        canvasItem.height = 0;
+      }
+    });
+  }
+
   if (state.slotMotionClips[slotIdx]) {
     freeClipArray(state.slotMotionClips[slotIdx]);
   }
-  // Buat salinan mini untuk slot klip terakhir agar saat freeClipArray tidak merusak finalSnap utama
-  const finalMini = gpuPipeline.captureMiniFrameCanvas(380);
-  rollingClip.push(finalMini);
-  state.slotMotionClips[slotIdx] = rollingClip;
+  state.slotMotionClips[slotIdx] = selectedPreFrames;
 
   playShutterSound();
   triggerShutterFlash();
@@ -927,9 +952,9 @@ async function openResultPreview() {
       photos: state.photos,
       slotMotionClips: state.slotMotionClips,
       composeStripToCanvas,
-      height: 820,
-      stepDelayMs: 155,
-      finalHoldMs: 760
+      height: 740,
+      videoStepDelayMs: 80,
+      finalHoldMs: 1150
     });
 
     if (seq !== state.qrSessionSeq) return;

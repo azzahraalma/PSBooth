@@ -1,16 +1,13 @@
 /**
- * High-Clarity Live-Photo Framed GIF89a Encoder (Zero External Dependencies)
+ * iPhone Live-Photo Style Framed GIF89a Encoder (Zero External Dependencies)
  *
- * Perbaikan Utama Anti-Butek & Live Motion Per Slot:
- * 1. Dual-Zone RGB666 Adaptive Palette:
- *    - 196 warna didedikasikan 100% EKSKLUSIF untuk piksel wajah & ruangan DI DALAM kotak foto
- *      (tidak tergerus oleh warna merah/kuning mencolok dari ilustrasi frame Canva!).
- *    - 60 warna didedikasikan untuk grafis ilustrasi frame Canva di luar kotak foto.
- *    - Presisi RGB666 (64x64x64 = 262.144 level warna) menjaga putih tetap putih bersih & warna kulit cerah natural!
- * 2. Clamped Error-Diffusion Dithering:
- *    - Mencegah bocornya warna merah/krem border frame ke area foto sehingga hasil jernih tajam.
- * 3. Live Motion Per Slot (Before -> Snap):
- *    - Setiap kotak foto menampilkan klip gerakan asli dari beberapa detik sebelum jepret hingga tepat saat jepret!
+ * Alur Animasi Persis Live Photo iPhone di Dalam Tiap Kotak Frame:
+ * 1. Memutar 16 frame video gerakan halus (~14 FPS) dari awal ganti gaya / sebelum jepret.
+ * 2. Efek kilat kamera lembut (Shutter Snap Beat) saat momen jepret.
+ * 3. Berhenti & menahan hasil foto jepretan akhir yang tajam selama ~1.15 detik di bagian akhir!
+ *
+ * Menggunakan Shared Dual-Zone RGB666 Global Palette (194 warna khusus foto wajah + 60 warna frame)
+ * sehingga warna konsisten tanpa kedip (zero flicker), tidak butek, proses cepat, & ukuran file efisien.
  */
 
 function medianCutColors(colorEntries, maxBoxes) {
@@ -31,7 +28,6 @@ function medianCutColors(colorEntries, maxBoxes) {
     const gRange = gMax - gMin;
     const bRange = bMax - bMin;
     const maxSpan = Math.max(rRange * 1.15, gRange * 1.25, bRange);
-    // Gunakan pop^0.55 agar area wajah & highlight putih tidak kalah oleh background luas
     return { items, rRange, gRange, bRange, pop, score: (maxSpan + 1) * Math.pow(pop, 0.55) };
   };
 
@@ -94,13 +90,9 @@ function medianCutColors(colorEntries, maxBoxes) {
 }
 
 /**
- * Membangun palet 256 warna Dual-Zone:
- * - 194 warna khusus untuk piksel di dalam slot foto (wajah, kulit, cahaya ruangan tetap jernih & tidak butek!)
- * - 60 warna khusus untuk grafis frame Canva
- * - 2 warna jangkar murni (#FFFFFF putih bersih & #000000 hitam pekat) agar kontras selalu segar!
+ * Membangun 1 Shared Global Palette 256 warna dari sampel frame awal gerakan & frame jepretan akhir
  */
-function buildDualZonePaletteAndLUT(rgba, W, H, slots) {
-  // Mask cepat piksel mana yang berada di dalam slot foto
+function buildSharedDualZonePalette(sampleImageDatas, W, H, slots) {
   const slotRects = (slots || []).map((s) => ({
     x0: Math.floor(s.x * W),
     y0: Math.floor(s.y * H),
@@ -116,26 +108,31 @@ function buildDualZonePaletteAndLUT(rgba, W, H, slots) {
     return false;
   };
 
-  // RGB666 histogram (64x64x64 = 262.144 bucket -> langkah 4 unit, jauh lebih presisi dari RGB555!)
   const photoHist = new Map();
   const frameHist = new Map();
 
-  for (let y = 0; y < H; y += 2) {
-    const rowOff = y * W;
-    for (let x = 0; x < W; x += 2) {
-      const o = (rowOff + x) << 2;
-      const r6 = rgba[o] >> 2;
-      const g6 = rgba[o + 1] >> 2;
-      const b6 = rgba[o + 2] >> 2;
-      const key = (r6 << 12) | (g6 << 6) | b6;
+  sampleImageDatas.forEach((rgba, sampleIdx) => {
+    for (let y = 0; y < H; y += 2) {
+      const rowOff = y * W;
+      for (let x = 0; x < W; x += 2) {
+        const inside = slotRects.length === 0 || isInsideAnySlot(x, y);
+        // Frame grafis Canva statis cukup dihitung sekali di sampel pertama
+        if (!inside && sampleIdx > 0) continue;
 
-      if (slotRects.length === 0 || isInsideAnySlot(x, y)) {
-        photoHist.set(key, (photoHist.get(key) || 0) + 1);
-      } else {
-        frameHist.set(key, (frameHist.get(key) || 0) + 1);
+        const o = (rowOff + x) << 2;
+        const r6 = rgba[o] >> 2;
+        const g6 = rgba[o + 1] >> 2;
+        const b6 = rgba[o + 2] >> 2;
+        const key = (r6 << 12) | (g6 << 6) | b6;
+
+        if (inside) {
+          photoHist.set(key, (photoHist.get(key) || 0) + 1);
+        } else {
+          frameHist.set(key, (frameHist.get(key) || 0) + 1);
+        }
       }
     }
-  }
+  });
 
   const toEntries = (map) => {
     const arr = [];
@@ -154,12 +151,9 @@ function buildDualZonePaletteAndLUT(rgba, W, H, slots) {
   const frameColors = slotRects.length > 0 ? medianCutColors(toEntries(frameHist), 60) : [];
 
   const palette = new Uint8Array(256 * 3);
-  let idx = 0;
-
-  // Jangkar hitam & putih murni agar highlight wajah/baju putih tidak pernah kusam/kuning!
   palette[0] = 255; palette[1] = 255; palette[2] = 255;
   palette[3] = 8;   palette[4] = 10;  palette[5] = 18;
-  idx = 2;
+  let idx = 2;
 
   for (const [r, g, b] of photoColors) {
     if (idx >= 256) break;
@@ -177,7 +171,6 @@ function buildDualZonePaletteAndLUT(rgba, W, H, slots) {
   }
   const usedCount = idx;
 
-  // On-demand LUT cache pada ruang RGB666 (Int16Array 262.144 elemen = 512 KB, sangat cepat!)
   const lut = new Int16Array(262144);
   lut.fill(-1);
 
@@ -213,10 +206,6 @@ function buildDualZonePaletteAndLUT(rgba, W, H, slots) {
   return { palette, findNearestIndex };
 }
 
-/**
- * Dithering Error-Diffusion Terkendali (Clamped ±10)
- * Mencegah warna merah/kuning border frame merembes ke foto sehingga foto tetap segar & jernih!
- */
 function ditherFrameToIndices(rgba, width, height, palette, findNearestIndex) {
   const total = width * height;
   const indices = new Uint8Array(total);
@@ -228,7 +217,7 @@ function ditherFrameToIndices(rgba, width, height, palette, findNearestIndex) {
   let nxtErrG = new Float32Array(width + 2);
   let nxtErrB = new Float32Array(width + 2);
 
-  const clampErr = (e) => (e > 10 ? 10 : e < -10 ? -10 : e);
+  const clampErr = (e) => (e > 9 ? 9 : e < -9 ? -9 : e);
 
   for (let y = 0; y < height; y++) {
     nxtErrR.fill(0);
@@ -252,9 +241,9 @@ function ditherFrameToIndices(rgba, width, height, palette, findNearestIndex) {
       const idx = findNearestIndex(r, g, b);
       indices[p] = idx;
 
-      const er = clampErr((r - palette[idx * 3]) * 0.65);
-      const eg = clampErr((g - palette[idx * 3 + 1]) * 0.65);
-      const eb = clampErr((b - palette[idx * 3 + 2]) * 0.65);
+      const er = clampErr((r - palette[idx * 3]) * 0.6);
+      const eg = clampErr((g - palette[idx * 3 + 1]) * 0.6);
+      const eb = clampErr((b - palette[idx * 3 + 2]) * 0.6);
 
       const fwd = ex + xStep;
       const bwd = ex - xStep;
@@ -369,33 +358,45 @@ function writeAscii(arr, str) {
 }
 
 /**
- * Membuat Live-Photo Framed GIF:
- * Masing-masing kotak slot #1, #2, ... di dalam Frame Canva memutar rekaman gerakan live-nya sendiri
- * dari beberapa detik SEBELUM jepret sampai tepat SAAT jepret (persis Live Photo Strip Photoism/Life4Cuts)!
+ * Membuat kanvas dengan sedikit efek flash putih tipis & zoom-settle ala Live Photo iPhone saat momen jepret!
  */
+function createShutterFlashBeatPhoto(srcCanvas) {
+  const w = srcCanvas.width || 360;
+  const h = srcCanvas.height || 240;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  // Slight 1.03x zoom settle sebelum mengunci ke 1.00x hasil jepretan
+  const zw = w * 1.03;
+  const zh = h * 1.03;
+  ctx.drawImage(srcCanvas, (w - zw) / 2, (h - zh) / 2, zw, zh);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+  ctx.fillRect(0, 0, w, h);
+  return c;
+}
+
 export async function createFramedLiveGifBlob({
   frame,
   photos,
   slotMotionClips,
   composeStripToCanvas,
-  height = 820,
-  stepDelayMs = 150,
-  finalHoldMs = 750
+  height = 740,
+  videoStepDelayMs = 80,
+  finalHoldMs = 1150
 }) {
   const slotCount = frame.slots.length;
   const workCanvas = document.createElement('canvas');
 
-  // Tentukan jumlah frame animasi dari klip terpanjang (default 8 frame per slot)
-  let clipLen = 0;
+  let preFramesCount = 0;
   for (let s = 0; s < slotCount; s++) {
     const clip = slotMotionClips?.[s];
-    if (Array.isArray(clip) && clip.length > clipLen) {
-      clipLen = clip.length;
+    if (Array.isArray(clip) && clip.length > preFramesCount) {
+      preFramesCount = clip.length;
     }
   }
-  if (clipLen < 2) clipLen = 1;
 
-  // Render sekali untuk mendapatkan dimensi presisi W x H
+  // Render komposisi jepretan akhir & komposisi awal gerakan untuk membangun Shared Dual-Zone Global Palette
   await composeStripToCanvas({
     frame,
     photos,
@@ -407,34 +408,65 @@ export async function createFramedLiveGifBlob({
   const W = workCanvas.width;
   const H = workCanvas.height;
   const ctx = workCanvas.getContext('2d', { willReadFrequently: true });
+  const finalRgba = new Uint8ClampedArray(ctx.getImageData(0, 0, W, H).data);
+
+  const sampleList = [finalRgba];
+  if (preFramesCount > 1) {
+    const earlyPhotos = frame.slots.map((_, s) => slotMotionClips?.[s]?.[0] || photos[s]);
+    await composeStripToCanvas({
+      frame,
+      photos: earlyPhotos,
+      targetCanvas: workCanvas,
+      mode: 'gif',
+      customHeight: height
+    });
+    sampleList.push(new Uint8ClampedArray(ctx.getImageData(0, 0, W, H).data));
+  }
+
+  const { palette, findNearestIndex } = buildSharedDualZonePalette(sampleList, W, H, frame.slots);
 
   const bytes = [];
   writeAscii(bytes, 'GIF89a');
   writeUint16LE(bytes, W);
   writeUint16LE(bytes, H);
-  bytes.push(0x70, 0x00, 0x00);
+  // 0xF7 = Global Color Table aktif (256 warna) -> hemat ukuran file & bebas kedip warna antar-frame!
+  bytes.push(0xf7, 0x00, 0x00);
+  for (let i = 0; i < 768; i++) {
+    bytes.push(palette[i]);
+  }
 
   // NETSCAPE2.0 Infinite Loop
   bytes.push(0x21, 0xff, 0x0b);
   writeAscii(bytes, 'NETSCAPE2.0');
   bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
 
-  const normalDelayCs = Math.max(8, Math.round(stepDelayMs / 10));
-  const holdDelayCs = Math.max(20, Math.round(finalHoldMs / 10));
+  const encodeCurrentCanvasFrame = (delayMs) => {
+    const delayCs = Math.max(6, Math.round(delayMs / 10));
+    const rgba = ctx.getImageData(0, 0, W, H).data;
+    const indexed = ditherFrameToIndices(rgba, W, H, palette, findNearestIndex);
 
-  for (let t = 0; t < clipLen; t++) {
-    const isFinalSnapTick = t === clipLen - 1;
+    bytes.push(0x21, 0xf9, 0x04, 0x04);
+    writeUint16LE(bytes, delayCs);
+    bytes.push(0x00, 0x00);
 
-    // Untuk setiap slot foto ke-s, ambil frame ke-t dari klip gerakan slot ke-s itu sendiri!
+    bytes.push(0x2c);
+    writeUint16LE(bytes, 0);
+    writeUint16LE(bytes, 0);
+    writeUint16LE(bytes, W);
+    writeUint16LE(bytes, H);
+    bytes.push(0x00); // Memakai Shared Global Color Table
+
+    lzwEncode(indexed, bytes);
+  };
+
+  // BAGIAN 1: Video Live Sebelum Jepret (semua gerakan natural sebelum shutter!)
+  for (let t = 0; t < preFramesCount; t++) {
     const tickPhotos = new Array(slotCount);
     for (let s = 0; s < slotCount; s++) {
       const clip = slotMotionClips?.[s];
-      if (isFinalSnapTick && photos[s]) {
-        // Pada frame terakhir klip, tampilkan hasil jepretan final beresolusi penuh agar super tajam!
-        tickPhotos[s] = photos[s];
-      } else if (Array.isArray(clip) && clip.length > 0) {
-        const mappedIdx = Math.min(clip.length - 1, Math.floor((t * clip.length) / clipLen));
-        tickPhotos[s] = clip[mappedIdx] || photos[s];
+      if (Array.isArray(clip) && clip.length > 0) {
+        const idx = Math.min(clip.length - 1, Math.floor((t * clip.length) / preFramesCount));
+        tickPhotos[s] = clip[idx] || photos[s];
       } else {
         tickPhotos[s] = photos[s];
       }
@@ -447,31 +479,33 @@ export async function createFramedLiveGifBlob({
       mode: 'gif',
       customHeight: height
     });
-
-    const rgba = ctx.getImageData(0, 0, W, H).data;
-    const { palette, findNearestIndex } = buildDualZonePaletteAndLUT(rgba, W, H, frame.slots);
-    const indexed = ditherFrameToIndices(rgba, W, H, palette, findNearestIndex);
-
-    const delayCs = isFinalSnapTick ? holdDelayCs : normalDelayCs;
-
-    bytes.push(0x21, 0xf9, 0x04, 0x04);
-    writeUint16LE(bytes, delayCs);
-    bytes.push(0x00, 0x00);
-
-    bytes.push(0x2c);
-    writeUint16LE(bytes, 0);
-    writeUint16LE(bytes, 0);
-    writeUint16LE(bytes, W);
-    writeUint16LE(bytes, H);
-    bytes.push(0x87);
-
-    for (let i = 0; i < 768; i++) {
-      bytes.push(palette[i]);
-    }
-
-    lzwEncode(indexed, bytes);
+    encodeCurrentCanvasFrame(videoStepDelayMs);
     await new Promise((r) => setTimeout(r, 0));
   }
+
+  // BAGIAN 2: Momen Kilat Jepret ("CHIK!" Shutter Flash Beat ala Live Photo iPhone)
+  const flashPhotos = photos.map((p) => (p ? createShutterFlashBeatPhoto(p) : null));
+  await composeStripToCanvas({
+    frame,
+    photos: flashPhotos,
+    targetCanvas: workCanvas,
+    mode: 'gif',
+    customHeight: height
+  });
+  encodeCurrentCanvasFrame(70);
+  flashPhotos.forEach((fp) => {
+    if (fp) { fp.width = 0; fp.height = 0; }
+  });
+
+  // BAGIAN 3: Hasil Capture Jepretan Akhir yang Tajam Ditahan di Akhir (~1.15 detik)
+  await composeStripToCanvas({
+    frame,
+    photos,
+    targetCanvas: workCanvas,
+    mode: 'gif',
+    customHeight: height
+  });
+  encodeCurrentCanvasFrame(finalHoldMs);
 
   bytes.push(0x3b);
   workCanvas.width = 0;
