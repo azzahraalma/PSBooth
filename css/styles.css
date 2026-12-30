@@ -1333,7 +1333,7 @@ body.shooting-fullscreen .capture-footer {
   }
   .left-dock {
     top: auto;
-    bottom: max(84px, calc(env(safe-area-inset-bottom, 14px) + 74px));
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
     left: 50%;
     transform: translateX(-50%);
     flex-direction: row;

@@ -2,6 +2,32 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    // DIAGNOSIS SEMENTARA - hapus setelah masalah ketemu
+    window.__diag = { err: [], tap: '' };
+    window.addEventListener('error', function (e) {
+      var t = e.target;
+      window.__diag.err.push(t && t !== window ? 'gagal muat ' + (t.src || t.href) : e.message + ' @' + e.filename + ':' + e.lineno);
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) {
+      window.__diag.err.push('promise: ' + (e.reason && e.reason.message || e.reason));
+    });
+    ['touchstart', 'click'].forEach(function (n) {
+      document.addEventListener(n, function (e) {
+        var t = e.target;
+        window.__diag.tap = n + ' -> ' + t.tagName + ' ' + (t.id || t.getAttribute('class') || '');
+      }, true);
+    });
+    setInterval(function () {
+      var box = document.getElementById('diag-box');
+      if (!box) return;
+      box.textContent = 'JS: HIDUP | app.js jalan: ' + (window.__appJalan ? 'YA' : 'TIDAK') +
+        ' | kamera API: ' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? 'ADA' : 'TIDAK ADA') +
+        ' | WebGL: ' + (window.WebGLRenderingContext ? 'ADA' : 'TIDAK ADA') +
+        ' | kepencet: ' + (window.__diag.tap || '-') +
+        ' | ERROR: ' + (window.__diag.err.join(' ; ') || '-');
+    }, 500);
+  </script>
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
@@ -38,6 +64,7 @@
   </script>
 </head>
 <body>
+  <div id="diag-box" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;font:14px monospace;padding:8px;pointer-events:none;word-break:break-all">JAVASCRIPT MATI / DIBLOKIR (kalau tulisan ini tidak berubah)</div>
   <!-- =====================================================================
        PANORAMA TAMAN HIBURAN GRATIS PSTORE
        Penuh Wahana (Roller Coaster, Bianglala Besar, Kora Kora, Komidi Putar,
@@ -569,6 +596,6 @@
     <img id="print-image-4r" alt="" />
   </div>
 
-  <script type="module" src="./js/app.js?v=10"></script>
+  <script type="module" src="./js/app.js?v=11"></script>
 </body>
 </html>

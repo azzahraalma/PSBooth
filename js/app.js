@@ -1226,4 +1226,8 @@ function escapeHtml(str) {
   }[ch]));
 }
 
-initApp().catch((err) => console.error('Gagal menginisialisasi aplikasi:', err));
+window.__appJalan = true;
+initApp().catch((err) => {
+  console.error('Gagal menginisialisasi aplikasi:', err);
+  window.__diag?.err.push('init: ' + err.message);
+});
