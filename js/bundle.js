@@ -2267,9 +2267,9 @@ async function openFramePickerOverlay() {
   // Tidak bisa ganti frame jika sedang memotret atau sudah mengambil foto
   if (state.isCapturing || hasAnyTakenPhoto()) return;
 
+  await Promise.all(state.frames.map((f) => loadFrameImage(f)));
   dom.frameOverlayGrid.innerHTML = '';
   for (const frame of state.frames) {
-    await loadFrameImage(frame);
 
     const card = document.createElement('button');
     card.type = 'button';
