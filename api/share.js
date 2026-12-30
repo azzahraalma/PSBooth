@@ -1,11 +1,4 @@
-/**
- * Vercel Serverless Function: POST /api/share
- * Mengunggah sementara hasil Foto 4R & GIF agar pengunjung bisa scan QR Code
- * dari HP mereka (iOS / Android) dan langsung mengunduh hasilnya tanpa login.
- */
-
 async function uploadOnce(buffer, filename, mimeType) {
-  // Provider 1: Litterbox Catbox (penyimpanan sementara 24 jam, cepat & stabil)
   try {
     const form = new FormData();
     form.append('reqtype', 'fileupload');
@@ -24,10 +17,8 @@ async function uploadOnce(buffer, filename, mimeType) {
       }
     }
   } catch {
-    // Lanjut ke fallback provider 2
   }
 
-  // Provider 2 Fallback: tmpfiles.org (60 menit penyimpanan sementara)
   const form2 = new FormData();
   form2.append('file', new Blob([buffer], { type: mimeType }), filename);
   const res2 = await fetch('https://tmpfiles.org/api/v1/upload', {
@@ -40,13 +31,11 @@ async function uploadOnce(buffer, filename, mimeType) {
   }
   const json = await res2.json();
   const rawUrl = String(json?.data?.url || '');
-  // Ubah http(s)://tmpfiles.org/12345/name -> direct dl token tf:12345/name
   const m = rawUrl.match(/tmpfiles\.org\/(.+)$/);
   if (!m) throw new Error('Token URL tidak valid');
   return 'tf:' + m[1];
 }
 
-// Server penampung gratis kadang gagal sesaat, jadi dicoba maksimal 2 kali
 async function uploadBufferEphemeral(buffer, filename, mimeType) {
   try {
     return await uploadOnce(buffer, filename, mimeType);
