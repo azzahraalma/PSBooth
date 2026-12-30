@@ -294,6 +294,7 @@ export class GPUCameraPipeline {
     this.targetAspect = 1.5; // Default 3:2 sesuai slot frame Taman Hiburan PSTORE
 
     this.running = false;
+    this.hasRenderedGL = false;
     this.rafId = 0;
     this.lastVideoTime = -1;
     this.startTime = performance.now();
@@ -318,10 +319,11 @@ export class GPUCameraPipeline {
       powerPreference: 'high-performance'
     };
 
+    // Prioritaskan WebGL 1 terlebih dahulu untuk kompatibilitas terbaik dengan tekstur video MediaStream di Safari iPadOS
     const gl =
-      this.canvas.getContext('webgl2', opts) ||
       this.canvas.getContext('webgl', opts) ||
-      this.canvas.getContext('experimental-webgl', opts);
+      this.canvas.getContext('experimental-webgl', opts) ||
+      this.canvas.getContext('webgl2', opts);
 
     if (!gl) {
       this.gl = null;
@@ -482,17 +484,22 @@ export class GPUCameraPipeline {
 
   _loop() {
     if (!this.running) return;
-    this.renderFrame();
-    this.rafId = requestAnimationFrame(this._loop);
+    try {
+      this.renderFrame();
+    } catch (err) {
+      // Jika WebGL gagal membaca video pada perangkat tertentu, tampilkan elemen <video> asli di bawahnya
+      this.hasRenderedGL = false;
+      this.canvas.style.opacity = '0';
+      console.warn('Skip frame:', err);
+    }
+    if (this.running) {
+      this.rafId = requestAnimationFrame(this._loop);
+    }
   }
 
   renderFrame() {
     const v = this.video;
     if (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return;
-
-    // Hanya proses ulang saat ada frame video baru atau setting berubah (hemat baterai & suhu iPad!)
-    if (v.currentTime === this.lastVideoTime) return;
-    this.lastVideoTime = v.currentTime;
 
     this._syncCanvasResolution();
 
@@ -527,6 +534,10 @@ export class GPUCameraPipeline {
       gl.uniform1f(this.uniforms.u_time, (performance.now() - this.startTime) * 0.001);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+      this.hasRenderedGL = true;
+      if (this.canvas.style.opacity === '0') {
+        this.canvas.style.opacity = '1';
+      }
     } else if (this.ctx2d) {
       // Fallback murni Canvas2D jika WebGL dimatikan
       const ctx = this.ctx2d;
@@ -566,14 +577,37 @@ export class GPUCameraPipeline {
    * Menghasilkan kanvas snapshot ringan yang siap dimasukkan ke slot frame 4R.
    */
   capturePhotoCanvas() {
-    this.forceRedraw();
-    this.renderFrame();
+    try {
+      this.renderFrame();
+    } catch {}
 
+    const cw = this.canvas.width || 1200;
+    const ch = this.canvas.height || Math.round(1200 / (this.targetAspect || 1.5));
     const snap = document.createElement('canvas');
-    snap.width = this.canvas.width;
-    snap.height = this.canvas.height;
+    snap.width = cw;
+    snap.height = ch;
     const sctx = snap.getContext('2d');
-    sctx.drawImage(this.canvas, 0, 0);
+
+    if (this.hasRenderedGL || this.ctx2d) {
+      sctx.drawImage(this.canvas, 0, 0, cw, ch);
+    } else if (this.video && this.video.videoWidth > 0) {
+      const vw = this.video.videoWidth;
+      const vh = this.video.videoHeight;
+      const srcAspect = vw / vh;
+      const dstAspect = cw / ch;
+      let sw = vw, sh = vh;
+      if (srcAspect > dstAspect) sw = vh * dstAspect;
+      else sh = vw / dstAspect;
+      const sx = (vw - sw) / 2;
+      const sy = (vh - sh) / 2;
+      sctx.save();
+      if (this.isMirrored) {
+        sctx.translate(cw, 0);
+        sctx.scale(-1, 1);
+      }
+      sctx.drawImage(this.video, sx, sy, sw, sh, 0, 0, cw, ch);
+      sctx.restore();
+    }
     return snap;
   }
 }

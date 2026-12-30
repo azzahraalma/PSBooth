@@ -1,11 +1,23 @@
 {
-  "updatedAt": "2026-12-23T07:53:23.705Z",
+  "updatedAt": "2026-12-30T12:06:49.948Z",
   "frames": [
     {
       "id": "canva-taman-hiburan-pstore-6",
       "filename": "taman-hiburan-pstore-6.png",
       "name": "Taman Hiburan PSTORE",
       "src": "./assets/frames/taman-hiburan-pstore-6.png"
+    },
+    {
+      "id": "canva-taman-bahagia-pstore-6",
+      "filename": "taman-bahagia-pstore-6.png",
+      "name": "Taman Bahagia Pstore 6",
+      "src": "./assets/frames/taman-bahagia-pstore-6.png"
+    },
+    {
+      "id": "canva-taman-hiburan-strip-3",
+      "filename": "taman-hiburan-strip-3.png",
+      "name": "Taman Hiburan Strip 3",
+      "src": "./assets/frames/taman-hiburan-strip-3.png"
     }
   ]
 }

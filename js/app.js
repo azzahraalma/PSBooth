@@ -6,8 +6,7 @@
 import {
   BUILTIN_FRAMES,
   loadFrameImage,
-  composeStripToCanvas,
-  loadFolderCanvaFrames
+  composeStripToCanvas
 } from './frame-engine.js';
 import { GPUCameraPipeline, PHOTOBOOTH_FILTERS } from './gpu-pipeline.js';
 import {
@@ -16,7 +15,7 @@ import {
   playShutterSound,
   playSuccessChime
 } from './audio-fx.js';
-import { createAnimatedGifBlob } from './gif-encoder.js';
+import { createFramedAnimatedGifBlob } from './gif-encoder.js';
 import { renderQRToCanvas } from './qr-generator.js';
 
 const EDGE_FLASH_COLORS = [
@@ -152,8 +151,7 @@ async function initApp() {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  state.folderFrames = await loadFolderCanvaFrames();
-  state.frames = [BUILTIN_FRAMES[0], ...state.folderFrames, ...BUILTIN_FRAMES.slice(1)];
+  state.frames = [...BUILTIN_FRAMES];
 
   gpuPipeline = new GPUCameraPipeline(dom.gpuCanvas, dom.video);
   gpuPipeline.setBeautify(state.beautifyOn, state.beautifyStrength);
@@ -209,15 +207,23 @@ async function startRealCamera() {
   }
 
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {
-        facingMode: { ideal: 'user' },
-        width: { ideal: 1920 },
-        height: { ideal: 1080 },
-        frameRate: { ideal: 30, max: 60 }
-      }
-    });
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: 'user' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
+      });
+    } catch {
+      // Fallback murni untuk Safari iPadOS jika resolusi spesifik ditolak
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: 'user' }
+      });
+    }
 
     activeStream = stream;
     const track = stream.getVideoTracks()[0];
@@ -227,6 +233,10 @@ async function startRealCamera() {
       };
     }
 
+    dom.video.setAttribute('playsinline', '');
+    dom.video.setAttribute('webkit-playsinline', '');
+    dom.video.muted = true;
+    dom.video.classList.toggle('unmirrored', !state.isMirrored);
     dom.video.srcObject = stream;
     await dom.video.play();
 
@@ -617,6 +627,14 @@ function updateCaptureButtonState() {
   }
 }
 
+function setShootingFullscreen(enabled) {
+  document.body.classList.toggle('shooting-fullscreen', Boolean(enabled));
+  requestAnimationFrame(() => {
+    fitCameraBoxToSlotAspect();
+    if (gpuPipeline) gpuPipeline.forceRedraw();
+  });
+}
+
 async function handleStartCapture() {
   unlockAudio();
   requestScreenWakeLock();
@@ -635,6 +653,7 @@ async function handleStartCapture() {
 
   state.isCapturing = true;
   state.abortCapture = false;
+  setShootingFullscreen(true);
   updateCaptureButtonState();
 
   try {
@@ -647,6 +666,7 @@ async function handleStartCapture() {
       const ok = await runCountdownAndSnap(targetIdx);
       state.retakeOnlySlot = null;
       state.isCapturing = false;
+      setShootingFullscreen(false);
       updateCaptureButtonState();
 
       // Baik berhasil maupun dibatalkan, langsung kembali ke layar Preview 4R!
@@ -672,8 +692,9 @@ async function handleStartCapture() {
       if (remaining === -1) {
         playSuccessChime();
         state.isCapturing = false;
+        setShootingFullscreen(false);
         updateCaptureButtonState();
-        await sleep(320);
+        await sleep(220);
         await openResultPreview();
         return;
       }
@@ -687,6 +708,7 @@ async function handleStartCapture() {
   } finally {
     state.isCapturing = false;
     state.abortCapture = false;
+    setShootingFullscreen(false);
     dom.countdownOverlay.classList.add('hidden');
     dom.edgeFlash.classList.remove('boost');
     updateCaptureButtonState();
@@ -839,9 +861,12 @@ async function openResultPreview() {
       state.currentGifObjectUrl = null;
     }
 
-    const gifBlob = await createAnimatedGifBlob(state.photos, {
-      maxWidth: 560,
-      delayMs: 420
+    const gifBlob = await createFramedAnimatedGifBlob({
+      frame: state.activeFrame,
+      photos: state.photos,
+      composeStripToCanvas,
+      height: 760,
+      delayMs: 460
     });
 
     if (seq !== state.qrSessionSeq) return;
@@ -1073,6 +1098,7 @@ function bindEvents() {
   dom.dockBtnMirror.addEventListener('click', () => {
     state.isMirrored = !state.isMirrored;
     dom.dockBtnMirror.classList.toggle('is-on', state.isMirrored);
+    dom.video.classList.toggle('unmirrored', !state.isMirrored);
     gpuPipeline.setMirrored(state.isMirrored);
   });
 

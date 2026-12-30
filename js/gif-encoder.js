@@ -313,6 +313,94 @@ function writeAscii(arr, str) {
   for (let i = 0; i < str.length; i++) arr.push(str.charCodeAt(i));
 }
 
+/**
+ * Membuat GIF animasi di mana seluruh foto bergerak/bergantian langsung DI DALAM FRAME CANVA!
+ */
+export async function createFramedAnimatedGifBlob({
+  frame,
+  photos,
+  composeStripToCanvas,
+  height = 760,
+  delayMs = 460
+}) {
+  const valid = photos.filter(Boolean);
+  if (valid.length === 0) throw new Error('Tidak ada foto untuk dibuat GIF');
+
+  const slotCount = frame.slots.length;
+  const workCanvas = document.createElement('canvas');
+
+  // Render frame pertama untuk menentukan ukuran pasti W x H dari frame Canva
+  await composeStripToCanvas({
+    frame,
+    photos,
+    targetCanvas: workCanvas,
+    mode: 'gif',
+    customHeight: height
+  });
+
+  const W = workCanvas.width;
+  const H = workCanvas.height;
+  const ctx = workCanvas.getContext('2d', { willReadFrequently: true });
+  const pixelCount = W * H;
+  const delayCs = Math.max(12, Math.round(delayMs / 10));
+
+  const bytes = [];
+  writeAscii(bytes, 'GIF89a');
+  writeUint16LE(bytes, W);
+  writeUint16LE(bytes, H);
+  bytes.push(0x70, 0x00, 0x00);
+
+  // NETSCAPE2.0 Infinite Loop
+  bytes.push(0x21, 0xff, 0x0b);
+  writeAscii(bytes, 'NETSCAPE2.0');
+  bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+  // Setiap langkah animasi menggeser urutan shot di dalam slot frame sehingga tiap kotak di frame hidup bergerak!
+  const totalSteps = valid.length;
+  for (let step = 0; step < totalSteps; step++) {
+    const cycledPhotos = new Array(slotCount);
+    for (let s = 0; s < slotCount; s++) {
+      cycledPhotos[s] = valid[(s + step) % valid.length];
+    }
+
+    await composeStripToCanvas({
+      frame,
+      photos: cycledPhotos,
+      targetCanvas: workCanvas,
+      mode: 'gif',
+      customHeight: height
+    });
+
+    const rgba = ctx.getImageData(0, 0, W, H).data;
+    const { palette, findNearestIndex } = buildAdaptivePaletteAndLUT(rgba, pixelCount);
+    const indexed = ditherFrameToIndices(rgba, W, H, palette, findNearestIndex);
+
+    bytes.push(0x21, 0xf9, 0x04, 0x04);
+    writeUint16LE(bytes, delayCs);
+    bytes.push(0x00, 0x00);
+
+    bytes.push(0x2c);
+    writeUint16LE(bytes, 0);
+    writeUint16LE(bytes, 0);
+    writeUint16LE(bytes, W);
+    writeUint16LE(bytes, H);
+    bytes.push(0x87);
+
+    for (let i = 0; i < 768; i++) {
+      bytes.push(palette[i]);
+    }
+
+    lzwEncode(indexed, bytes);
+    await new Promise((r) => setTimeout(r, 0));
+  }
+
+  bytes.push(0x3b);
+  workCanvas.width = 0;
+  workCanvas.height = 0;
+
+  return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
+}
+
 export async function createAnimatedGifBlob(
   photoCanvases,
   { maxWidth = 560, delayMs = 420 } = {}

@@ -1,8 +1,8 @@
 /**
  * Offline PWA Service Worker
- * Menyimpan seluruh modul, aset brand PSTORE, dan frame Canva ke cache perangkat.
+ * Menyimpan seluruh modul, aset brand PSTORE, dan 3 frame resmi Canva ke cache perangkat.
  */
-const CACHE_NAME = 'taman-hiburan-pstore-v6';
+const CACHE_NAME = 'taman-hiburan-pstore-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,24 +19,14 @@ const CORE_ASSETS = [
   './assets/brand/pstore-logo.png',
   './assets/brand/pstore-owner.png',
   './assets/brand/pstore-building.png',
-  './assets/frames/manifest.json',
-  './assets/frames/taman-hiburan-pstore-6.png'
+  './assets/frames/taman-hiburan-pstore-6.png',
+  './assets/frames/taman-bahagia-pstore-6.png',
+  './assets/frames/taman-hiburan-strip-3.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    (async () => {
-      try {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.addAll(CORE_ASSETS);
-        const res = await fetch('./assets/frames/manifest.json', { cache: 'no-cache' });
-        if (res.ok) {
-          const data = await res.json();
-          const frameUrls = (data?.frames || []).map((f) => f.src).filter(Boolean);
-          await Promise.allSettled(frameUrls.map((u) => cache.add(u)));
-        }
-      } catch {}
-    })()
+    caches.open(CACHE_NAME).then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u))))
   );
   self.skipWaiting();
 });
