@@ -513,3 +513,10 @@ export async function createFramedLiveGifBlob({
 
   return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
 }
+
+// Alias kompatibilitas mundur agar tidak pernah terjadi error import di cache Safari lama
+export {
+  createFramedLiveGifBlob as createFramedAnimatedGifBlob,
+  createFramedLiveGifBlob as createAnimatedGifBlob
+};
+

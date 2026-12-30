@@ -7,16 +7,16 @@ import {
   BUILTIN_FRAMES,
   loadFrameImage,
   composeStripToCanvas
-} from './frame-engine.js';
-import { GPUCameraPipeline, PHOTOBOOTH_FILTERS } from './gpu-pipeline.js';
+} from './frame-engine.js?v=10';
+import { GPUCameraPipeline, PHOTOBOOTH_FILTERS } from './gpu-pipeline.js?v=10';
 import {
   unlockAudio,
   playCountdownTick,
   playShutterSound,
   playSuccessChime
-} from './audio-fx.js';
-import { createFramedLiveGifBlob } from './gif-encoder.js';
-import { renderQRToCanvas } from './qr-generator.js';
+} from './audio-fx.js?v=10';
+import { createFramedLiveGifBlob } from './gif-encoder.js?v=10';
+import { renderQRToCanvas } from './qr-generator.js?v=10';
 
 const EDGE_FLASH_COLORS = [
   { id: 'warm',  name: 'Warm',  hex: '#FFE0B5' },
@@ -148,19 +148,21 @@ let wakeLockSentinel = null;
    INISIALISASI
    ========================================================================== */
 async function initApp() {
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
-
   state.frames = [...BUILTIN_FRAMES];
 
-  gpuPipeline = new GPUCameraPipeline(dom.gpuCanvas, dom.video);
-  gpuPipeline.setBeautify(state.beautifyOn, state.beautifyStrength);
-  gpuPipeline.setFilter(state.filterId);
-  gpuPipeline.setMirrored(state.isMirrored);
-
+  // Pasang seluruh event klik PALING PERTAMA agar tombol di iPad Pro dijamin 100% langsung merespons!
   renderFilterOptions();
   renderFlashColors();
+  bindEvents();
+
+  try {
+    gpuPipeline = new GPUCameraPipeline(dom.gpuCanvas, dom.video);
+    gpuPipeline.setBeautify(state.beautifyOn, state.beautifyStrength);
+    gpuPipeline.setFilter(state.filterId);
+    gpuPipeline.setMirrored(state.isMirrored);
+  } catch (err) {
+    console.warn('GPU pipeline fallback:', err);
+  }
 
   if ('ResizeObserver' in window && dom.cameraShell) {
     const ro = new ResizeObserver(() => fitCameraBoxToSlotAspect());
@@ -172,7 +174,6 @@ async function initApp() {
   window.addEventListener('resize', fitCameraBoxToSlotAspect);
 
   await selectActiveFrame(state.frames[0]);
-  bindEvents();
   await startRealCamera();
 
   window.addEventListener(

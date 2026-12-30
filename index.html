@@ -12,7 +12,30 @@
   <meta name="theme-color" content="#080C1A" />
   <title>Taman Hiburan Gratis PSTORE</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./css/styles.css?v=9" />
+  <link rel="stylesheet" href="./css/styles.css?v=10" />
+  <script>
+    // Bersihkan otomatis Service Worker & Cache lama di Safari iPad Pro agar modul JS baru tidak bentrok
+    (function () {
+      try {
+        var VER = 'pstore_v10';
+        if (localStorage.getItem('app_cache_ver') !== VER) {
+          localStorage.setItem('app_cache_ver', VER);
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (r) { r.unregister(); });
+            });
+          }
+          if ('caches' in window) {
+            caches.keys().then(function (keys) {
+              Promise.all(keys.map(function (k) { return caches.delete(k); })).then(function () {
+                location.reload();
+              });
+            });
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <!-- =====================================================================
@@ -546,6 +569,6 @@
     <img id="print-image-4r" alt="" />
   </div>
 
-  <script type="module" src="./js/app.js?v=9"></script>
+  <script type="module" src="./js/app.js?v=10"></script>
 </body>
 </html>

@@ -5,13 +5,7 @@
   "cleanUrls": false,
   "headers": [
     {
-      "source": "/sw.js",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
-      ]
-    },
-    {
-      "source": "/assets/frames/manifest.json",
+      "source": "/(.*)\\.(html|js|css|json)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
       ]
