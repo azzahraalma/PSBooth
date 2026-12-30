@@ -15,7 +15,7 @@ import {
   playShutterSound,
   playSuccessChime
 } from './audio-fx.js';
-import { createFramedAnimatedGifBlob } from './gif-encoder.js';
+import { createFramedLiveGifBlob } from './gif-encoder.js';
 import { renderQRToCanvas } from './qr-generator.js';
 
 const EDGE_FLASH_COLORS = [
@@ -34,6 +34,7 @@ const state = {
   frames: [],
   activeFrame: BUILTIN_FRAMES[0],
   photos: [],
+  slotMotionClips: [],
   currentSlotIndex: 0,
   retakeOnlySlot: null,
 
@@ -421,6 +422,7 @@ async function selectActiveFrame(frame) {
 
   releasePhotosMemory();
   state.photos = new Array(slotCount).fill(null);
+  state.slotMotionClips = new Array(slotCount).fill(null);
   state.currentSlotIndex = 0;
   state.retakeOnlySlot = null;
 
@@ -428,11 +430,26 @@ async function selectActiveFrame(frame) {
   updateCaptureButtonState();
 }
 
+function freeClipArray(clip) {
+  if (!Array.isArray(clip)) return;
+  for (const c of clip) {
+    if (c && c instanceof HTMLCanvasElement) {
+      c.width = 0;
+      c.height = 0;
+    }
+  }
+}
+
 function releasePhotosMemory() {
   for (const c of state.photos) {
     if (c && c instanceof HTMLCanvasElement) {
       c.width = 0;
       c.height = 0;
+    }
+  }
+  if (Array.isArray(state.slotMotionClips)) {
+    for (const clip of state.slotMotionClips) {
+      freeClipArray(clip);
     }
   }
   if (state.currentGifObjectUrl) {
@@ -718,29 +735,63 @@ async function handleStartCapture() {
 async function runCountdownAndSnap(slotIdx) {
   dom.countdownOverlay.classList.remove('hidden');
 
-  for (let sec = state.timerSeconds; sec >= 1; sec--) {
-    if (state.abortCapture) {
-      dom.countdownOverlay.classList.add('hidden');
-      return false;
+  // Rekam 7 mini-frame gerakan live menjelang jepret (sliding window ~2 detik terakhir)
+  const MAX_PRE_FRAMES = 7;
+  const rollingClip = [];
+  const pushMiniSample = () => {
+    if (state.abortCapture || !gpuPipeline) return;
+    const sample = gpuPipeline.captureMiniFrameCanvas(380);
+    rollingClip.push(sample);
+    while (rollingClip.length > MAX_PRE_FRAMES) {
+      const dropped = rollingClip.shift();
+      if (dropped) {
+        dropped.width = 0;
+        dropped.height = 0;
+      }
     }
+  };
 
-    dom.countdownNumber.textContent = String(sec);
-    dom.countdownNumber.style.animation = 'none';
-    void dom.countdownNumber.offsetWidth;
-    dom.countdownNumber.style.animation = '';
+  pushMiniSample();
+  const clipTimer = setInterval(pushMiniSample, 280);
 
-    playCountdownTick(sec === 1);
+  try {
+    for (let sec = state.timerSeconds; sec >= 1; sec--) {
+      if (state.abortCapture) {
+        clearInterval(clipTimer);
+        freeClipArray(rollingClip);
+        dom.countdownOverlay.classList.add('hidden');
+        return false;
+      }
 
-    if (sec === 1 && state.flashOn) {
-      const ok1 = await interruptibleSleep(560);
-      if (!ok1) return false;
-      dom.edgeFlash.classList.add('boost');
-      const ok2 = await interruptibleSleep(440);
-      if (!ok2) return false;
-    } else {
-      const ok = await interruptibleSleep(1000);
-      if (!ok) return false;
+      dom.countdownNumber.textContent = String(sec);
+      dom.countdownNumber.style.animation = 'none';
+      void dom.countdownNumber.offsetWidth;
+      dom.countdownNumber.style.animation = '';
+
+      playCountdownTick(sec === 1);
+
+      if (sec === 1 && state.flashOn) {
+        const ok1 = await interruptibleSleep(560);
+        if (!ok1) {
+          freeClipArray(rollingClip);
+          return false;
+        }
+        dom.edgeFlash.classList.add('boost');
+        const ok2 = await interruptibleSleep(440);
+        if (!ok2) {
+          freeClipArray(rollingClip);
+          return false;
+        }
+      } else {
+        const ok = await interruptibleSleep(1000);
+        if (!ok) {
+          freeClipArray(rollingClip);
+          return false;
+        }
+      }
     }
+  } finally {
+    clearInterval(clipTimer);
   }
 
   dom.countdownOverlay.classList.add('hidden');
@@ -750,7 +801,17 @@ async function runCountdownAndSnap(slotIdx) {
     prev.width = 0;
     prev.height = 0;
   }
-  state.photos[slotIdx] = gpuPipeline.capturePhotoCanvas();
+  const finalSnap = gpuPipeline.capturePhotoCanvas();
+  state.photos[slotIdx] = finalSnap;
+
+  // Simpan klip Live Motion slot ini: [7 frame sebelum jepret ..., foto jepretan final]
+  if (state.slotMotionClips[slotIdx]) {
+    freeClipArray(state.slotMotionClips[slotIdx]);
+  }
+  // Buat salinan mini untuk slot klip terakhir agar saat freeClipArray tidak merusak finalSnap utama
+  const finalMini = gpuPipeline.captureMiniFrameCanvas(380);
+  rollingClip.push(finalMini);
+  state.slotMotionClips[slotIdx] = rollingClip;
 
   playShutterSound();
   triggerShutterFlash();
@@ -861,12 +922,14 @@ async function openResultPreview() {
       state.currentGifObjectUrl = null;
     }
 
-    const gifBlob = await createFramedAnimatedGifBlob({
+    const gifBlob = await createFramedLiveGifBlob({
       frame: state.activeFrame,
       photos: state.photos,
+      slotMotionClips: state.slotMotionClips,
       composeStripToCanvas,
-      height: 760,
-      delayMs: 460
+      height: 820,
+      stepDelayMs: 155,
+      finalHoldMs: 760
     });
 
     if (seq !== state.qrSessionSeq) return;
@@ -1017,6 +1080,7 @@ function finishAndResetSession() {
   releasePhotosMemory();
 
   state.photos = new Array(state.activeFrame.slots.length).fill(null);
+  state.slotMotionClips = new Array(state.activeFrame.slots.length).fill(null);
   state.currentSlotIndex = 0;
   state.retakeOnlySlot = null;
 

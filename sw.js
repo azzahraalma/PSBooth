@@ -2,7 +2,7 @@
  * Offline PWA Service Worker
  * Menyimpan seluruh modul, aset brand PSTORE, dan 3 frame resmi Canva ke cache perangkat.
  */
-const CACHE_NAME = 'taman-hiburan-pstore-v7';
+const CACHE_NAME = 'taman-hiburan-pstore-v8';
 const CORE_ASSETS = [
   './',
   './index.html',

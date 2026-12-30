@@ -610,4 +610,42 @@ export class GPUCameraPipeline {
     }
     return snap;
   }
+
+  /**
+   * Mengambil mini-frame ringan (sudah ter-Beautify & ter-Filter) untuk klip Live Motion GIF per slot
+   */
+  captureMiniFrameCanvas(maxWidth = 380) {
+    const srcW = this.canvas.width || 640;
+    const srcH = this.canvas.height || 426;
+    const aspect = srcW / srcH || this.targetAspect || 1.5;
+    const mw = Math.min(maxWidth, srcW);
+    const mh = Math.max(100, Math.round(mw / aspect));
+
+    const mini = document.createElement('canvas');
+    mini.width = mw;
+    mini.height = mh;
+    const mctx = mini.getContext('2d');
+    mctx.imageSmoothingEnabled = true;
+
+    if (this.hasRenderedGL || this.ctx2d) {
+      mctx.drawImage(this.canvas, 0, 0, mw, mh);
+    } else if (this.video && this.video.videoWidth > 0) {
+      const vw = this.video.videoWidth;
+      const vh = this.video.videoHeight;
+      const srcAspect = vw / vh;
+      let sw = vw, sh = vh;
+      if (srcAspect > aspect) sw = vh * aspect;
+      else sh = vw / aspect;
+      const sx = (vw - sw) / 2;
+      const sy = (vh - sh) / 2;
+      mctx.save();
+      if (this.isMirrored) {
+        mctx.translate(mw, 0);
+        mctx.scale(-1, 1);
+      }
+      mctx.drawImage(this.video, sx, sy, sw, sh, 0, 0, mw, mh);
+      mctx.restore();
+    }
+    return mini;
+  }
 }

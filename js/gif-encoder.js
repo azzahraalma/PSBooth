@@ -1,46 +1,20 @@
 /**
- * High-Quality Photographic Animated GIF89a Encoder (Zero External Dependencies)
+ * High-Clarity Live-Photo Framed GIF89a Encoder (Zero External Dependencies)
  *
- * Menggunakan:
- * 1. Per-Frame Adaptive Median-Cut 256-Color Local Palette (RGB555 histogram)
- *    -> Seluruh 256 warna didedikasikan khusus untuk warna asli wajah & ruangan di tiap foto!
- * 2. Serpentine Floyd-Steinberg Error-Diffusion Dithering
- *    -> Gradasi kulit wajah sangat halus seperti foto asli, bebas belang/posterisasi!
- * 3. Tanpa watermark teks apa pun (100% bersih).
+ * Perbaikan Utama Anti-Butek & Live Motion Per Slot:
+ * 1. Dual-Zone RGB666 Adaptive Palette:
+ *    - 196 warna didedikasikan 100% EKSKLUSIF untuk piksel wajah & ruangan DI DALAM kotak foto
+ *      (tidak tergerus oleh warna merah/kuning mencolok dari ilustrasi frame Canva!).
+ *    - 60 warna didedikasikan untuk grafis ilustrasi frame Canva di luar kotak foto.
+ *    - Presisi RGB666 (64x64x64 = 262.144 level warna) menjaga putih tetap putih bersih & warna kulit cerah natural!
+ * 2. Clamped Error-Diffusion Dithering:
+ *    - Mencegah bocornya warna merah/krem border frame ke area foto sehingga hasil jernih tajam.
+ * 3. Live Motion Per Slot (Before -> Snap):
+ *    - Setiap kotak foto menampilkan klip gerakan asli dari beberapa detik sebelum jepret hingga tepat saat jepret!
  */
 
-/**
- * Membangun palet 256 warna optimal khusus untuk 1 frame menggunakan algoritma Median-Cut
- * pada ruang histogram RGB555 (32x32x32 = 32768 bucket) + LUT pemetaan langsung O(1).
- */
-function buildAdaptivePaletteAndLUT(rgba, pixelCount) {
-  const hist = new Uint32Array(32768);
-  // Sampling langkah 2 piksel untuk kecepatan tinggi dengan akurasi warna identik
-  const step = pixelCount > 120000 ? 8 : 4;
-  for (let i = 0; i < pixelCount * 4; i += step) {
-    const key = ((rgba[i] >> 3) << 10) | ((rgba[i + 1] >> 3) << 5) | (rgba[i + 2] >> 3);
-    hist[key]++;
-  }
-
-  const colors = [];
-  for (let k = 0; k < 32768; k++) {
-    const count = hist[k];
-    if (count > 0) {
-      colors.push({
-        r: ((k >> 10) & 31) * 8 + 4,
-        g: ((k >> 5) & 31) * 8 + 4,
-        b: (k & 31) * 8 + 4,
-        count
-      });
-    }
-  }
-
-  if (colors.length === 0) {
-    return {
-      palette: new Uint8Array(256 * 3),
-      lut: new Uint8Array(32768)
-    };
-  }
+function medianCutColors(colorEntries, maxBoxes) {
+  if (colorEntries.length === 0) return [];
 
   const makeBox = (items) => {
     let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0, pop = 0;
@@ -56,15 +30,14 @@ function buildAdaptivePaletteAndLUT(rgba, pixelCount) {
     const rRange = rMax - rMin;
     const gRange = gMax - gMin;
     const bRange = bMax - bMin;
-    // Bobot perseptual mata manusia (hijau > merah > biru)
-    const maxSpan = Math.max(rRange * 1.1, gRange * 1.3, bRange);
-    return { items, rRange, gRange, bRange, pop, score: maxSpan * Math.sqrt(pop) };
+    const maxSpan = Math.max(rRange * 1.15, gRange * 1.25, bRange);
+    // Gunakan pop^0.55 agar area wajah & highlight putih tidak kalah oleh background luas
+    return { items, rRange, gRange, bRange, pop, score: (maxSpan + 1) * Math.pow(pop, 0.55) };
   };
 
-  const boxes = [makeBox(colors)];
+  const boxes = [makeBox(colorEntries)];
 
-  while (boxes.length < 256) {
-    // Pilih box dengan rentang warna * populasi terbesar yang masih bisa dibagi
+  while (boxes.length < maxBoxes) {
     let bestIdx = -1;
     let bestScore = 0;
     for (let i = 0; i < boxes.length; i++) {
@@ -77,8 +50,8 @@ function buildAdaptivePaletteAndLUT(rgba, pixelCount) {
     if (bestIdx === -1) break;
 
     const target = boxes[bestIdx];
-    const rSpan = target.rRange * 1.1;
-    const gSpan = target.gRange * 1.3;
+    const rSpan = target.rRange * 1.15;
+    const gSpan = target.gRange * 1.25;
     const bSpan = target.bRange;
 
     if (gSpan >= rSpan && gSpan >= bSpan) {
@@ -89,7 +62,6 @@ function buildAdaptivePaletteAndLUT(rgba, pixelCount) {
       target.items.sort((a, b) => a.b - b.b);
     }
 
-    // Bagi di titik median populasi
     const halfPop = target.pop / 2;
     let acc = 0;
     let splitAt = 1;
@@ -101,40 +73,125 @@ function buildAdaptivePaletteAndLUT(rgba, pixelCount) {
       }
     }
 
-    const leftItems = target.items.slice(0, splitAt);
-    const rightItems = target.items.slice(splitAt);
-    boxes[bestIdx] = makeBox(leftItems);
-    boxes.push(makeBox(rightItems));
+    boxes[bestIdx] = makeBox(target.items.slice(0, splitAt));
+    boxes.push(makeBox(target.items.slice(splitAt)));
   }
 
-  // Hitung rata-rata tertimbang tiap box menjadi 256 warna palet
-  const palette = new Uint8Array(256 * 3);
-  const usedCount = boxes.length;
-  for (let i = 0; i < usedCount; i++) {
+  return boxes.map((bx) => {
     let rSum = 0, gSum = 0, bSum = 0, total = 0;
-    for (const c of boxes[i].items) {
+    for (const c of bx.items) {
       rSum += c.r * c.count;
       gSum += c.g * c.count;
       bSum += c.b * c.count;
       total += c.count;
     }
-    palette[i * 3] = Math.round(rSum / total);
-    palette[i * 3 + 1] = Math.round(gSum / total);
-    palette[i * 3 + 2] = Math.round(bSum / total);
+    return [
+      Math.round(rSum / total),
+      Math.round(gSum / total),
+      Math.round(bSum / total)
+    ];
+  });
+}
+
+/**
+ * Membangun palet 256 warna Dual-Zone:
+ * - 194 warna khusus untuk piksel di dalam slot foto (wajah, kulit, cahaya ruangan tetap jernih & tidak butek!)
+ * - 60 warna khusus untuk grafis frame Canva
+ * - 2 warna jangkar murni (#FFFFFF putih bersih & #000000 hitam pekat) agar kontras selalu segar!
+ */
+function buildDualZonePaletteAndLUT(rgba, W, H, slots) {
+  // Mask cepat piksel mana yang berada di dalam slot foto
+  const slotRects = (slots || []).map((s) => ({
+    x0: Math.floor(s.x * W),
+    y0: Math.floor(s.y * H),
+    x1: Math.ceil((s.x + s.w) * W),
+    y1: Math.ceil((s.y + s.h) * H)
+  }));
+
+  const isInsideAnySlot = (x, y) => {
+    for (let i = 0; i < slotRects.length; i++) {
+      const r = slotRects[i];
+      if (x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) return true;
+    }
+    return false;
+  };
+
+  // RGB666 histogram (64x64x64 = 262.144 bucket -> langkah 4 unit, jauh lebih presisi dari RGB555!)
+  const photoHist = new Map();
+  const frameHist = new Map();
+
+  for (let y = 0; y < H; y += 2) {
+    const rowOff = y * W;
+    for (let x = 0; x < W; x += 2) {
+      const o = (rowOff + x) << 2;
+      const r6 = rgba[o] >> 2;
+      const g6 = rgba[o + 1] >> 2;
+      const b6 = rgba[o + 2] >> 2;
+      const key = (r6 << 12) | (g6 << 6) | b6;
+
+      if (slotRects.length === 0 || isInsideAnySlot(x, y)) {
+        photoHist.set(key, (photoHist.get(key) || 0) + 1);
+      } else {
+        frameHist.set(key, (frameHist.get(key) || 0) + 1);
+      }
+    }
   }
 
-  // Cache pencarian nearest-color pada tabel RGB555 (hanya dihitung on-demand untuk warna yang benar-benar muncul!)
-  const lut = new Int16Array(32768);
+  const toEntries = (map) => {
+    const arr = [];
+    for (const [k, count] of map.entries()) {
+      arr.push({
+        r: ((k >> 12) & 63) * 4 + 2,
+        g: ((k >> 6) & 63) * 4 + 2,
+        b: (k & 63) * 4 + 2,
+        count
+      });
+    }
+    return arr;
+  };
+
+  const photoColors = medianCutColors(toEntries(photoHist), slotRects.length > 0 ? 194 : 254);
+  const frameColors = slotRects.length > 0 ? medianCutColors(toEntries(frameHist), 60) : [];
+
+  const palette = new Uint8Array(256 * 3);
+  let idx = 0;
+
+  // Jangkar hitam & putih murni agar highlight wajah/baju putih tidak pernah kusam/kuning!
+  palette[0] = 255; palette[1] = 255; palette[2] = 255;
+  palette[3] = 8;   palette[4] = 10;  palette[5] = 18;
+  idx = 2;
+
+  for (const [r, g, b] of photoColors) {
+    if (idx >= 256) break;
+    palette[idx * 3] = r;
+    palette[idx * 3 + 1] = g;
+    palette[idx * 3 + 2] = b;
+    idx++;
+  }
+  for (const [r, g, b] of frameColors) {
+    if (idx >= 256) break;
+    palette[idx * 3] = r;
+    palette[idx * 3 + 1] = g;
+    palette[idx * 3 + 2] = b;
+    idx++;
+  }
+  const usedCount = idx;
+
+  // On-demand LUT cache pada ruang RGB666 (Int16Array 262.144 elemen = 512 KB, sangat cepat!)
+  const lut = new Int16Array(262144);
   lut.fill(-1);
 
   const findNearestIndex = (r, g, b) => {
-    const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    const r6 = r >> 2;
+    const g6 = g >> 2;
+    const b6 = b >> 2;
+    const key = (r6 << 12) | (g6 << 6) | b6;
     const cached = lut[key];
     if (cached !== -1) return cached;
 
-    const qr = ((key >> 10) & 31) * 8 + 4;
-    const qg = ((key >> 5) & 31) * 8 + 4;
-    const qb = (key & 31) * 8 + 4;
+    const qr = r6 * 4 + 2;
+    const qg = g6 * 4 + 2;
+    const qb = b6 * 4 + 2;
 
     let bestI = 0;
     let bestDist = 1e9;
@@ -142,12 +199,11 @@ function buildAdaptivePaletteAndLUT(rgba, pixelCount) {
       const dr = qr - palette[i * 3];
       const dg = qg - palette[i * 3 + 1];
       const db = qb - palette[i * 3 + 2];
-      // Jarak warna perseptual
       const dist = dr * dr * 2 + dg * dg * 4 + db * db;
       if (dist < bestDist) {
         bestDist = dist;
         bestI = i;
-        if (dist === 0) break;
+        if (dist <= 12) break;
       }
     }
     lut[key] = bestI;
@@ -158,13 +214,13 @@ function buildAdaptivePaletteAndLUT(rgba, pixelCount) {
 }
 
 /**
- * Kuantisasi piksel dengan Serpentine Floyd-Steinberg Dithering lembut (redaman 75% agar bebas bintik kasar)
+ * Dithering Error-Diffusion Terkendali (Clamped ±10)
+ * Mencegah warna merah/kuning border frame merembes ke foto sehingga foto tetap segar & jernih!
  */
 function ditherFrameToIndices(rgba, width, height, palette, findNearestIndex) {
   const total = width * height;
   const indices = new Uint8Array(total);
 
-  // Buffer error 2 baris saja (sangat hemat memori!)
   let curErrR = new Float32Array(width + 2);
   let curErrG = new Float32Array(width + 2);
   let curErrB = new Float32Array(width + 2);
@@ -172,7 +228,7 @@ function ditherFrameToIndices(rgba, width, height, palette, findNearestIndex) {
   let nxtErrG = new Float32Array(width + 2);
   let nxtErrB = new Float32Array(width + 2);
 
-  const bleed = 0.72; // Redam sedikit error agar warna gelap tetap bersih tidak berbintik
+  const clampErr = (e) => (e > 10 ? 10 : e < -10 ? -10 : e);
 
   for (let y = 0; y < height; y++) {
     nxtErrR.fill(0);
@@ -189,16 +245,16 @@ function ditherFrameToIndices(rgba, width, height, palette, findNearestIndex) {
       const o = p << 2;
       const ex = x + 1;
 
-      const r = Math.max(0, Math.min(255, Math.round(rgba[o] + curErrR[ex])));
-      const g = Math.max(0, Math.min(255, Math.round(rgba[o + 1] + curErrG[ex])));
-      const b = Math.max(0, Math.min(255, Math.round(rgba[o + 2] + curErrB[ex])));
+      const r = Math.max(0, Math.min(255, Math.round(rgba[o] + clampErr(curErrR[ex]))));
+      const g = Math.max(0, Math.min(255, Math.round(rgba[o + 1] + clampErr(curErrG[ex]))));
+      const b = Math.max(0, Math.min(255, Math.round(rgba[o + 2] + clampErr(curErrB[ex]))));
 
       const idx = findNearestIndex(r, g, b);
       indices[p] = idx;
 
-      const er = (r - palette[idx * 3]) * bleed;
-      const eg = (g - palette[idx * 3 + 1]) * bleed;
-      const eb = (b - palette[idx * 3 + 2]) * bleed;
+      const er = clampErr((r - palette[idx * 3]) * 0.65);
+      const eg = clampErr((g - palette[idx * 3 + 1]) * 0.65);
+      const eb = clampErr((b - palette[idx * 3 + 2]) * 0.65);
 
       const fwd = ex + xStep;
       const bwd = ex - xStep;
@@ -220,7 +276,6 @@ function ditherFrameToIndices(rgba, width, height, palette, findNearestIndex) {
       nxtErrB[fwd] += eb * 0.0625;
     }
 
-    // Tukar baris error
     let tmp = curErrR; curErrR = nxtErrR; nxtErrR = tmp;
     tmp = curErrG; curErrG = nxtErrG; nxtErrG = tmp;
     tmp = curErrB; curErrB = nxtErrB; nxtErrB = tmp;
@@ -314,22 +369,33 @@ function writeAscii(arr, str) {
 }
 
 /**
- * Membuat GIF animasi di mana seluruh foto bergerak/bergantian langsung DI DALAM FRAME CANVA!
+ * Membuat Live-Photo Framed GIF:
+ * Masing-masing kotak slot #1, #2, ... di dalam Frame Canva memutar rekaman gerakan live-nya sendiri
+ * dari beberapa detik SEBELUM jepret sampai tepat SAAT jepret (persis Live Photo Strip Photoism/Life4Cuts)!
  */
-export async function createFramedAnimatedGifBlob({
+export async function createFramedLiveGifBlob({
   frame,
   photos,
+  slotMotionClips,
   composeStripToCanvas,
-  height = 760,
-  delayMs = 460
+  height = 820,
+  stepDelayMs = 150,
+  finalHoldMs = 750
 }) {
-  const valid = photos.filter(Boolean);
-  if (valid.length === 0) throw new Error('Tidak ada foto untuk dibuat GIF');
-
   const slotCount = frame.slots.length;
   const workCanvas = document.createElement('canvas');
 
-  // Render frame pertama untuk menentukan ukuran pasti W x H dari frame Canva
+  // Tentukan jumlah frame animasi dari klip terpanjang (default 8 frame per slot)
+  let clipLen = 0;
+  for (let s = 0; s < slotCount; s++) {
+    const clip = slotMotionClips?.[s];
+    if (Array.isArray(clip) && clip.length > clipLen) {
+      clipLen = clip.length;
+    }
+  }
+  if (clipLen < 2) clipLen = 1;
+
+  // Render sekali untuk mendapatkan dimensi presisi W x H
   await composeStripToCanvas({
     frame,
     photos,
@@ -341,8 +407,6 @@ export async function createFramedAnimatedGifBlob({
   const W = workCanvas.width;
   const H = workCanvas.height;
   const ctx = workCanvas.getContext('2d', { willReadFrequently: true });
-  const pixelCount = W * H;
-  const delayCs = Math.max(12, Math.round(delayMs / 10));
 
   const bytes = [];
   writeAscii(bytes, 'GIF89a');
@@ -355,25 +419,40 @@ export async function createFramedAnimatedGifBlob({
   writeAscii(bytes, 'NETSCAPE2.0');
   bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
 
-  // Setiap langkah animasi menggeser urutan shot di dalam slot frame sehingga tiap kotak di frame hidup bergerak!
-  const totalSteps = valid.length;
-  for (let step = 0; step < totalSteps; step++) {
-    const cycledPhotos = new Array(slotCount);
+  const normalDelayCs = Math.max(8, Math.round(stepDelayMs / 10));
+  const holdDelayCs = Math.max(20, Math.round(finalHoldMs / 10));
+
+  for (let t = 0; t < clipLen; t++) {
+    const isFinalSnapTick = t === clipLen - 1;
+
+    // Untuk setiap slot foto ke-s, ambil frame ke-t dari klip gerakan slot ke-s itu sendiri!
+    const tickPhotos = new Array(slotCount);
     for (let s = 0; s < slotCount; s++) {
-      cycledPhotos[s] = valid[(s + step) % valid.length];
+      const clip = slotMotionClips?.[s];
+      if (isFinalSnapTick && photos[s]) {
+        // Pada frame terakhir klip, tampilkan hasil jepretan final beresolusi penuh agar super tajam!
+        tickPhotos[s] = photos[s];
+      } else if (Array.isArray(clip) && clip.length > 0) {
+        const mappedIdx = Math.min(clip.length - 1, Math.floor((t * clip.length) / clipLen));
+        tickPhotos[s] = clip[mappedIdx] || photos[s];
+      } else {
+        tickPhotos[s] = photos[s];
+      }
     }
 
     await composeStripToCanvas({
       frame,
-      photos: cycledPhotos,
+      photos: tickPhotos,
       targetCanvas: workCanvas,
       mode: 'gif',
       customHeight: height
     });
 
     const rgba = ctx.getImageData(0, 0, W, H).data;
-    const { palette, findNearestIndex } = buildAdaptivePaletteAndLUT(rgba, pixelCount);
+    const { palette, findNearestIndex } = buildDualZonePaletteAndLUT(rgba, W, H, frame.slots);
     const indexed = ditherFrameToIndices(rgba, W, H, palette, findNearestIndex);
+
+    const delayCs = isFinalSnapTick ? holdDelayCs : normalDelayCs;
 
     bytes.push(0x21, 0xf9, 0x04, 0x04);
     writeUint16LE(bytes, delayCs);
@@ -395,80 +474,6 @@ export async function createFramedAnimatedGifBlob({
   }
 
   bytes.push(0x3b);
-  workCanvas.width = 0;
-  workCanvas.height = 0;
-
-  return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
-}
-
-export async function createAnimatedGifBlob(
-  photoCanvases,
-  { maxWidth = 560, delayMs = 420 } = {}
-) {
-  const valid = photoCanvases.filter(Boolean);
-  if (valid.length === 0) throw new Error('Tidak ada foto untuk dibuat GIF');
-
-  const first = valid[0];
-  const aspect = first.width / first.height || 1.5;
-  const W = Math.min(maxWidth, first.width || 560);
-  const H = Math.max(120, Math.round(W / aspect));
-
-  const workCanvas = document.createElement('canvas');
-  workCanvas.width = W;
-  workCanvas.height = H;
-  const ctx = workCanvas.getContext('2d', { willReadFrequently: true });
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
-  const bytes = [];
-
-  // 1. GIF89a Header & Logical Screen Descriptor (tanpa Global Color Table; tiap frame punya Local Color Table 256 warna sendiri!)
-  writeAscii(bytes, 'GIF89a');
-  writeUint16LE(bytes, W);
-  writeUint16LE(bytes, H);
-  bytes.push(0x70, 0x00, 0x00);
-
-  // 2. NETSCAPE2.0 Infinite Loop Extension
-  bytes.push(0x21, 0xff, 0x0b);
-  writeAscii(bytes, 'NETSCAPE2.0');
-  bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
-
-  const delayCs = Math.max(10, Math.round(delayMs / 10));
-  const pixelCount = W * H;
-
-  for (const srcCanvas of valid) {
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(srcCanvas, 0, 0, W, H);
-
-    const rgba = ctx.getImageData(0, 0, W, H).data;
-    const { palette, findNearestIndex } = buildAdaptivePaletteAndLUT(rgba, pixelCount);
-    const indexed = ditherFrameToIndices(rgba, W, H, palette, findNearestIndex);
-
-    // Graphic Control Extension
-    bytes.push(0x21, 0xf9, 0x04, 0x04);
-    writeUint16LE(bytes, delayCs);
-    bytes.push(0x00, 0x00);
-
-    // Image Descriptor dengan Local Color Table 256 warna (0x87 = LCT flag 1 | size 7 -> 256 entries)
-    bytes.push(0x2c);
-    writeUint16LE(bytes, 0);
-    writeUint16LE(bytes, 0);
-    writeUint16LE(bytes, W);
-    writeUint16LE(bytes, H);
-    bytes.push(0x87);
-
-    // Tulis 256-warna Local Color Table khusus frame ini (768 bytes)
-    for (let i = 0; i < 768; i++) {
-      bytes.push(palette[i]);
-    }
-
-    lzwEncode(indexed, bytes);
-
-    await new Promise((r) => setTimeout(r, 0));
-  }
-
-  bytes.push(0x3b);
-
   workCanvas.width = 0;
   workCanvas.height = 0;
 
